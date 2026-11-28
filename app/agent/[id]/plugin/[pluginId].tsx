@@ -100,7 +100,7 @@ export default function PluginSettings() {
             <Ionicons name={hero.icon} size={23} color={colors.accent} />
           </View>
         )}
-        <Text style={{ color: colors.fg, fontFamily: fonts.display, fontSize: 21 }}>{hero?.title ?? data.name}</Text>
+        <Text style={{ color: colors.fg, fontFamily: fonts.display, fontSize: 20 }}>{hero?.title ?? data.name}</Text>
         <P>{data.description}</P>
       </HeroCard>
 
@@ -138,7 +138,7 @@ export default function PluginSettings() {
                     <Press key={o.value} onPress={() => set(f.key, o.value)}>
                       <View style={{ flexDirection: "row", alignItems: "center", gap: 10, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: on ? colors.accent : colors.line2, backgroundColor: on ? colors.accentSoft : "transparent" }}>
                         <Ionicons name={on ? "radio-button-on" : "radio-button-off"} size={20} color={on ? colors.accent : colors.fg3} />
-                        <Text style={{ color: colors.fg, fontFamily: fonts.textMedium, fontSize: 14.5, flex: 1 }}>{o.label}</Text>
+                        <Text style={{ color: colors.fg, fontFamily: fonts.textMedium, fontSize: 14, flex: 1 }}>{o.label}</Text>
                       </View>
                     </Press>
                   );

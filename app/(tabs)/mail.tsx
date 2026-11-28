@@ -62,7 +62,7 @@ export default function Mail() {
                   onPress={() => m.agent && router.push(`/agent/${m.agent.id}/mail/${m.id}`)}
                   right={
                     <View style={{ alignItems: "flex-end", gap: 4 }}>
-                      <Text style={{ color: m.read ? colors.fg3 : colors.accent, fontFamily: fonts.textSemi, fontSize: 11.5 }}>{ago(m.createdAt)}</Text>
+                      <Text style={{ color: m.read ? colors.fg3 : colors.accent, fontFamily: fonts.textSemi, fontSize: 12 }}>{ago(m.createdAt)}</Text>
                       <Text style={{ color: colors.fg3, fontFamily: fonts.textMedium, fontSize: 11 }}>to {m.agent?.name}</Text>
                     </View>
                   }

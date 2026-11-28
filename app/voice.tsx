@@ -206,7 +206,7 @@ export default function Voice() {
           </Pressable>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
             <View style={{ width: 8, height: 8, borderRadius: 8, backgroundColor: phase === "error" ? colors.down : phase === "listening" ? colors.up : colors.accent }} />
-            <Text style={{ fontFamily: fonts.textSemi, fontSize: 13.5, color: colors.fg2 }}>
+            <Text style={{ fontFamily: fonts.textSemi, fontSize: 13, color: colors.fg2 }}>
               {STATUS[phase].charAt(0) + STATUS[phase].slice(1).toLowerCase()}
               {!canListen ? " · typing" : ""}
             </Text>
@@ -291,8 +291,8 @@ const s = StyleSheet.create({
   top: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: space(4), paddingBottom: space(3) },
   square: { width: 44, height: 44, alignItems: "center", justifyContent: "center", borderRadius: radius.pill, backgroundColor: colors.card },
   panel: { backgroundColor: colors.card, borderRadius: radius.lg, padding: space(4), gap: space(1) },
-  label: { fontFamily: fonts.textSemi, fontSize: 13.5, color: colors.fg3 },
-  heard: { fontFamily: fonts.textMedium, fontSize: 17, color: colors.fg, lineHeight: 24 },
+  label: { fontFamily: fonts.textSemi, fontSize: 13, color: colors.fg3 },
+  heard: { fontFamily: fonts.textMedium, fontSize: 16, color: colors.fg, lineHeight: 24 },
   reply: { fontFamily: fonts.text, fontSize: 16, color: colors.fg, lineHeight: 23 },
   mic: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, minHeight: 54, borderRadius: radius.pill, backgroundColor: colors.sky },
   micText: { fontFamily: fonts.textBold, fontSize: 16, color: colors.onAccent },

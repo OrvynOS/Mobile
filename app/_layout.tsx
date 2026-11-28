@@ -58,7 +58,7 @@ function Gate() {
         headerStyle: { backgroundColor: colors.bg },
         headerShadowVisible: false,
         headerTintColor: colors.fg,
-        headerTitleStyle: { fontFamily: fonts.textBold, fontSize: 17, color: colors.fg },
+        headerTitleStyle: { fontFamily: fonts.textBold, fontSize: 16, color: colors.fg },
         headerBackButtonDisplayMode: "minimal",
         contentStyle: { backgroundColor: colors.bg },
         animation: "slide_from_right",

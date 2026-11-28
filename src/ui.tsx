@@ -102,7 +102,7 @@ export function OsHeader({ online, right }: { online?: number; right?: ReactNode
         {online !== undefined && (
           <View style={[s.pillTag, { backgroundColor: colors.card }]}>
             <Blink color={online > 0 ? colors.up : colors.fg3} />
-            <Text style={{ fontFamily: fonts.textSemi, fontSize: 12.5, color: colors.fg2 }}>{online} online</Text>
+            <Text style={{ fontFamily: fonts.textSemi, fontSize: 12, color: colors.fg2 }}>{online} online</Text>
           </View>
         )}
         {right}
@@ -149,7 +149,7 @@ export function Card({ children, style, glow, onPress, label, meta }: { children
           <Text style={{ fontFamily: fonts.textSemi, fontSize: 14, color: colors.fg2 }} numberOfLines={1}>
             {label}
           </Text>
-          {meta ? <Text style={{ fontFamily: fonts.textSemi, fontSize: 12.5, color: glow ? colors.accent : colors.fg3 }}>{meta}</Text> : null}
+          {meta ? <Text style={{ fontFamily: fonts.textSemi, fontSize: 12, color: glow ? colors.accent : colors.fg3 }}>{meta}</Text> : null}
         </View>
       ) : null}
       <View style={[{ padding: space(4), paddingTop: label ? space(2) : space(4), gap: space(2) }, style]}>{children}</View>
@@ -441,7 +441,7 @@ export function Badge({ label, tone = "plain", dot = true }: { label: string; to
   return (
     <View style={[s.badge, { backgroundColor: c.bg }]}>
       {dot && <View style={{ width: 7, height: 7, backgroundColor: c.fg, borderRadius: 7 }} />}
-      <Text style={{ color: c.fg, fontSize: 12.5, fontFamily: fonts.textSemi }}>{label.charAt(0).toUpperCase() + label.slice(1).toLowerCase()}</Text>
+      <Text style={{ color: c.fg, fontSize: 12, fontFamily: fonts.textSemi }}>{label.charAt(0).toUpperCase() + label.slice(1).toLowerCase()}</Text>
     </View>
   );
 }
@@ -485,7 +485,7 @@ export function Field(props: TextInputProps & { label: string; hint?: string }) 
   const [focus, setFocus] = useState(false);
   return (
     <View style={{ gap: 6 }}>
-      <Text style={{ fontFamily: fonts.textSemi, fontSize: 13.5, color: focus ? colors.accent : colors.fg2, paddingHorizontal: 2 }}>{label}</Text>
+      <Text style={{ fontFamily: fonts.textSemi, fontSize: 13, color: focus ? colors.accent : colors.fg2, paddingHorizontal: 2 }}>{label}</Text>
       <TextInput
         placeholderTextColor={colors.fg3}
         selectionColor={colors.accent}
@@ -507,7 +507,7 @@ export function Stat({ label, value, sub, tone }: { label: string; value: string
   const onSky = useContext(OnSky);
   return (
     <View style={[s.stat, onSky && { backgroundColor: "rgba(255,255,255,0.45)" }]}>
-      <Text style={{ fontFamily: fonts.textMedium, fontSize: 12.5, color: onSky ? colors.onAccent : colors.fg3 }}>{label}</Text>
+      <Text style={{ fontFamily: fonts.textMedium, fontSize: 12, color: onSky ? colors.onAccent : colors.fg3 }}>{label}</Text>
       <Num size={18} color={tone === "up" ? colors.up : tone === "down" ? colors.down : undefined}>
         {value}
       </Num>
@@ -650,7 +650,7 @@ export function Bubble({ text, meta, side }: { text: string; meta: string; side:
   return (
     <View style={{ alignItems: me ? "flex-end" : "flex-start", gap: 4 }}>
       <View style={[s.bubble, me ? s.bubbleMe : s.bubbleThem]}>
-        <Text selectable style={{ color: me ? colors.onAccent : colors.fg, fontFamily: fonts.text, fontSize: 15.5, lineHeight: 22 }}>
+        <Text selectable style={{ color: me ? colors.onAccent : colors.fg, fontFamily: fonts.text, fontSize: 15, lineHeight: 22 }}>
           {text}
         </Text>
       </View>
@@ -667,16 +667,16 @@ export function Bubble({ text, meta, side }: { text: string; meta: string; side:
 
 export const t = StyleSheet.create({
   eyebrow: { color: colors.fg3, fontFamily: fonts.textSemi, fontSize: 14 },
-  large: { color: colors.fg, fontFamily: fonts.display, fontSize: 36, letterSpacing: -1.4, lineHeight: 40 },
+  large: { color: colors.fg, fontFamily: fonts.display, fontSize: 34, letterSpacing: -1.4, lineHeight: 40 },
   h1: { color: colors.fg, fontFamily: fonts.display, fontSize: 28, letterSpacing: -0.9, lineHeight: 32 },
   h2: { color: colors.fg, fontFamily: fonts.displaySemi, fontSize: 18, letterSpacing: -0.3 },
-  section: { color: colors.fg, fontFamily: fonts.displaySemi, fontSize: 19, letterSpacing: -0.4 },
+  section: { color: colors.fg, fontFamily: fonts.displaySemi, fontSize: 18, letterSpacing: -0.4 },
   body: { color: colors.fg2, fontFamily: fonts.text, fontSize: 15, lineHeight: 22 },
-  faint: { color: colors.fg3, fontSize: 13.5, lineHeight: 19 },
-  label: { color: colors.fg3, fontFamily: fonts.textSemi, fontSize: 12.5 },
-  hint: { color: colors.fg3, fontFamily: fonts.text, fontSize: 12.5, paddingHorizontal: 2 },
+  faint: { color: colors.fg3, fontSize: 13, lineHeight: 19 },
+  label: { color: colors.fg3, fontFamily: fonts.textSemi, fontSize: 12 },
+  hint: { color: colors.fg3, fontFamily: fonts.text, fontSize: 12, paddingHorizontal: 2 },
   rowTitle: { color: colors.fg, fontFamily: fonts.textSemi, fontSize: 16 },
-  rowSub: { color: colors.fg3, fontFamily: fonts.text, fontSize: 13.5, lineHeight: 19 },
+  rowSub: { color: colors.fg3, fontFamily: fonts.text, fontSize: 13, lineHeight: 19 },
   mono: { color: colors.fg, fontFamily: fonts.text, fontSize: 15, lineHeight: 22 },
 });
 
@@ -684,22 +684,22 @@ const s = StyleSheet.create({
   panel: { borderRadius: radius.lg, borderWidth: 1.5, borderColor: "transparent", backgroundColor: colors.card, overflow: "hidden" },
   panelHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 10, paddingHorizontal: space(4), paddingTop: space(4) },
   pillTag: { flexDirection: "row", alignItems: "center", gap: 6, height: 32, paddingHorizontal: 12, borderRadius: radius.pill },
-  button: { minHeight: 50, borderRadius: radius.pill, paddingHorizontal: 22, flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center" },
-  buttonText: { fontFamily: fonts.textBold, fontSize: 15.5 },
+  button: { minHeight: 46, borderRadius: radius.pill, paddingHorizontal: 18, flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center" },
+  buttonText: { fontFamily: fonts.textBold, fontSize: 15 },
   iconButton: { width: 44, height: 44, borderRadius: radius.pill, backgroundColor: colors.card, alignItems: "center", justifyContent: "center" },
   dotBadge: { position: "absolute", top: -3, right: -3, minWidth: 19, height: 19, borderRadius: 19, backgroundColor: colors.sky, alignItems: "center", justifyContent: "center", paddingHorizontal: 4 },
-  badge: { flexDirection: "row", alignItems: "center", gap: 6, borderRadius: radius.pill, paddingHorizontal: 10, height: 26, alignSelf: "flex-start" },
+  badge: { flexDirection: "row", alignItems: "center", gap: 6, borderRadius: radius.pill, paddingHorizontal: 10, height: 24, alignSelf: "flex-start" },
   segmented: { flexDirection: "row", gap: 4, padding: 4, borderRadius: radius.pill, backgroundColor: colors.card },
-  segment: { height: 38, alignItems: "center", justifyContent: "center", borderRadius: radius.pill },
+  segment: { height: 34, alignItems: "center", justifyContent: "center", borderRadius: radius.pill },
   segmentActive: { backgroundColor: colors.inverse },
-  input: { backgroundColor: colors.control, color: colors.fg, borderColor: "transparent", borderWidth: 1.5, borderRadius: radius.pill, paddingHorizontal: 18, paddingVertical: 13, fontSize: 16, fontFamily: fonts.text },
+  input: { backgroundColor: colors.control, color: colors.fg, borderColor: "transparent", borderWidth: 1.5, borderRadius: radius.pill, paddingHorizontal: 16, paddingVertical: 11, fontSize: 16, fontFamily: fonts.text },
   stat: { flexGrow: 1, flexBasis: "45%", padding: 12, gap: 2, borderRadius: radius.md, backgroundColor: colors.card2 },
   row: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10 },
   rowIcon: { width: 40, height: 40, borderRadius: 40, alignItems: "center", justifyContent: "center" },
   empty: { alignItems: "center", gap: 10, paddingVertical: 32, paddingHorizontal: 20 },
   emptyIcon: { width: 56, height: 56, borderRadius: 56, backgroundColor: colors.sky, alignItems: "center", justifyContent: "center", marginBottom: 4 },
-  notice: { flexDirection: "row", alignItems: "center", gap: 10, borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 12 },
-  bubble: { maxWidth: "86%", borderRadius: 22, paddingHorizontal: 16, paddingVertical: 11 },
+  notice: { flexDirection: "row", alignItems: "center", gap: 10, borderRadius: radius.md, paddingHorizontal: 12, paddingVertical: 10 },
+  bubble: { maxWidth: "86%", borderRadius: 18, paddingHorizontal: 14, paddingVertical: 10 },
   bubbleMe: { backgroundColor: colors.sky, borderBottomRightRadius: 6 },
   bubbleThem: { backgroundColor: colors.card2, borderBottomLeftRadius: 6 },
 });

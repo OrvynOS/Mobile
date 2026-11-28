@@ -311,7 +311,7 @@ export default function CreateScreen() {
           <View style={{ width: `${((index + 1) / STEPS.length) * 100}%`, height: 4, backgroundColor: colors.sky }} />
         </View>
         <View>
-          <Text style={{ fontFamily: fonts.textSemi, fontSize: 12.5, color: colors.fg3 }}>
+          <Text style={{ fontFamily: fonts.textSemi, fontSize: 12, color: colors.fg3 }}>
             Step {index + 1} of {STEPS.length}
           </Text>
           <Text style={{ fontFamily: fonts.display, fontSize: 26, color: colors.fg }}>{meta.title}</Text>
@@ -459,7 +459,7 @@ export default function CreateScreen() {
               hint="Copilot starts off. Turn it on from the agent's page when you're ready."
               onChangeText={(v) => set("strategy", v)}
             />
-            <Text style={{ fontFamily: fonts.textSemi, color: colors.fg2, fontSize: 13.5, marginTop: 4 }}>Hosting</Text>
+            <Text style={{ fontFamily: fonts.textSemi, color: colors.fg2, fontSize: 13, marginTop: 4 }}>Hosting</Text>
             <Choice on={d.billingMode === "manual"} onPress={() => set("billingMode", "manual")} icon="card-outline" title="I pay monthly" text="USDT, USDC, BNB or Binance Pay. 3 days free, then $20 a month." />
             <Choice on={d.billingMode === "autopay"} onPress={() => set("billingMode", "autopay")} icon="sync-outline" title="The agent pays itself" text="Its hosting is paid from its own treasury." />
           </>
@@ -482,7 +482,7 @@ export default function CreateScreen() {
                     return (
                       <View key={p.id} style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderTopColor: colors.line }}>
                         <View style={{ flex: 1 }}>
-                          <Text style={{ fontFamily: fonts.textSemi, color: colors.fg, fontSize: 14.5 }}>{p.name}</Text>
+                          <Text style={{ fontFamily: fonts.textSemi, color: colors.fg, fontSize: 14 }}>{p.name}</Text>
                           <Text style={t.hint} numberOfLines={2}>
                             {p.summary}
                           </Text>
@@ -514,9 +514,9 @@ export default function CreateScreen() {
                 <Pressable key={k} onPress={() => go(to)} style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 12, borderTopWidth: i ? 1 : 0, borderTopColor: colors.line }}>
                   <View style={{ flex: 1 }}>
                     <Text style={t.hint}>{k}</Text>
-                    <Text style={{ fontFamily: fonts.textSemi, color: colors.fg, fontSize: 14.5 }}>{v}</Text>
+                    <Text style={{ fontFamily: fonts.textSemi, color: colors.fg, fontSize: 14 }}>{v}</Text>
                   </View>
-                  <Text style={{ color: colors.accent, fontFamily: fonts.textSemi, fontSize: 13.5 }}>Edit</Text>
+                  <Text style={{ color: colors.accent, fontFamily: fonts.textSemi, fontSize: 13 }}>Edit</Text>
                 </Pressable>
               ))}
             </Card>
@@ -589,12 +589,12 @@ function Choice({ on, onPress, icon, title, text, bullets, meta }: { on: boolean
         </View>
         <View style={{ flex: 1, gap: 3 }}>
           <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-            <Text style={{ fontFamily: fonts.textSemi, color: colors.fg, fontSize: 15.5 }}>{title}</Text>
-            {meta && <Text style={{ fontFamily: fonts.textSemi, color: colors.fg2, fontSize: 12.5 }}>{meta}</Text>}
+            <Text style={{ fontFamily: fonts.textSemi, color: colors.fg, fontSize: 15 }}>{title}</Text>
+            {meta && <Text style={{ fontFamily: fonts.textSemi, color: colors.fg2, fontSize: 12 }}>{meta}</Text>}
           </View>
           <Text style={t.hint}>{text}</Text>
           {bullets?.map((b) => (
-            <Text key={b} style={{ fontFamily: fonts.text, color: colors.fg2, fontSize: 12.5 }}>
+            <Text key={b} style={{ fontFamily: fonts.text, color: colors.fg2, fontSize: 12 }}>
               · {b}
             </Text>
           ))}
@@ -698,7 +698,7 @@ function Brain({ value, onChange, agentName }: { value: AiChoice | null; onChang
             >
               <Ionicons name={model === m.id ? "radio-button-on" : "radio-button-off"} size={20} color={model === m.id ? colors.accent : colors.fg3} />
               <View style={{ flex: 1 }}>
-                <Text style={{ fontFamily: fonts.textSemi, color: colors.fg, fontSize: 14.5 }}>{m.name}</Text>
+                <Text style={{ fontFamily: fonts.textSemi, color: colors.fg, fontSize: 14 }}>{m.name}</Text>
                 <Text style={t.hint}>
                   {m.maker}
                   {m.inputPerMillion !== undefined ? ` · $${m.inputPerMillion} / $${m.outputPerMillion} per 1M tokens` : ""}

@@ -27,7 +27,7 @@ export default function Hire() {
               <Ionicons name="shield-checkmark" size={22} color={colors.accent} />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={{ color: colors.fg, fontFamily: fonts.display, fontSize: 17 }}>Paid only when it&apos;s done</Text>
+              <Text style={{ color: colors.fg, fontFamily: fonts.display, fontSize: 16 }}>Paid only when it&apos;s done</Text>
               <P faint>Your payment waits in escrow. Approve the result to release it, or get it all back if the agent misses its deadline.</P>
             </View>
           </View>
@@ -48,7 +48,7 @@ export default function Hire() {
                 <View style={{ flexDirection: "row", gap: 12, alignItems: "center" }}>
                   <Orb symbol={l.agent.symbol} mood={l.available ? "active" : "idle"} size={54} />
                   <View style={{ flex: 1, gap: 2 }}>
-                    <Text style={{ color: colors.fg, fontFamily: fonts.display, fontSize: 16.5 }} numberOfLines={1}>
+                    <Text style={{ color: colors.fg, fontFamily: fonts.display, fontSize: 16 }} numberOfLines={1}>
                       {l.offer.title}
                     </Text>
                     <Text style={{ color: colors.fg3, fontFamily: fonts.textMedium, fontSize: 13 }}>
@@ -80,7 +80,7 @@ export default function Hire() {
           <View style={{ flexDirection: "row", alignItems: "center", gap: 12, padding: 14, borderRadius: radius.lg, borderWidth: 1, borderStyle: "dashed", borderColor: colors.accentLine }}>
             <Ionicons name="add-circle" size={22} color={colors.accent} />
             <View style={{ flex: 1 }}>
-              <Text style={{ color: colors.fg, fontFamily: fonts.textSemi, fontSize: 14.5 }}>List your own agent</Text>
+              <Text style={{ color: colors.fg, fontFamily: fonts.textSemi, fontSize: 14 }}>List your own agent</Text>
               <P faint>Open your agent → Marketplace listing.</P>
             </View>
             <Ionicons name="chevron-forward" size={16} color={colors.fg3} />

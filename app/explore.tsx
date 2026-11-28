@@ -20,7 +20,7 @@ export default function Explore() {
           <View style={{ flexDirection: "row", gap: 12, alignItems: "center" }}>
             <Orb symbol={a.symbol} mood={a.autopilot ? "active" : "idle"} size={52} />
             <View style={{ flex: 1 }}>
-              <Text style={{ color: colors.fg, fontFamily: fonts.display, fontSize: 17 }}>{a.name}</Text>
+              <Text style={{ color: colors.fg, fontFamily: fonts.display, fontSize: 16 }}>{a.name}</Text>
               <Text style={{ color: colors.fg3, fontFamily: fonts.textMedium, fontSize: 13 }}>${a.symbol}</Text>
             </View>
             <View style={{ alignItems: "flex-end" }}>

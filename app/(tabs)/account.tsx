@@ -151,7 +151,7 @@ function Chip({ label, icon, accent, mono, onPress }: { label: string; icon?: Ic
   const body = (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 5, height: 28, paddingHorizontal: 11, borderRadius: 999, backgroundColor: accent ? colors.accentSoft : colors.card2 }}>
       {icon ? <Ionicons name={icon} size={13} color={accent ? colors.accent : colors.fg3} /> : null}
-      <Text style={{ color: accent ? colors.accent : colors.fg2, fontFamily: mono ? fonts.monoMedium : fonts.textSemi, fontSize: 12.5 }} numberOfLines={1}>
+      <Text style={{ color: accent ? colors.accent : colors.fg2, fontFamily: mono ? fonts.monoMedium : fonts.textSemi, fontSize: 12 }} numberOfLines={1}>
         {label}
       </Text>
     </View>

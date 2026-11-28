@@ -75,7 +75,8 @@ export const MOODS: Record<Mood, { core: string; edge: string; label: string; pe
   error: { core: p.down, edge: p.down, label: "Needs you", period: 900 },
 };
 
-export const radius = { sm: R.sm, md: R.md, lg: R.lg, xl: R.xl, pill: R.pill };
+// The app's corners: tighter than the shared tokens, matching the web app (cards 18, tiles 12).
+export const radius = { sm: R.sm, md: 12, lg: 18, xl: 24, pill: R.pill };
 export const space = (n: number) => n * 4;
 
 /** Room for the floating tab bar at the bottom of tab screens. */

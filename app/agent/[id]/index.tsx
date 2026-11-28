@@ -69,7 +69,7 @@ export default function AgentScreen() {
       <View style={{ flexDirection: "row", alignItems: "center", gap: space(4), paddingTop: space(1) }}>
         <Orb symbol={agent.symbol} mood={mood} size={64} />
         <View style={{ flex: 1, gap: 6 }}>
-        <Text style={{ color: colors.fg, fontFamily: fonts.display, fontSize: 32, letterSpacing: -1.2, lineHeight: 36 }}>{agent.name}</Text>
+        <Text style={{ color: colors.fg, fontFamily: fonts.display, fontSize: 34, letterSpacing: -1.2, lineHeight: 36 }}>{agent.name}</Text>
         <Mono size={12} color={colors.fg3} numberOfLines={1}>
           {agent.email ?? `$${agent.symbol}`}
         </Mono>
@@ -119,7 +119,7 @@ export default function AgentScreen() {
 
       <Card label="Copilot" meta={agent.autopilotEnabled ? "On" : "Off"}>
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-          <Text style={{ flex: 1, color: colors.fg2, fontFamily: fonts.text, fontSize: 13.5, lineHeight: 19 }}>
+          <Text style={{ flex: 1, color: colors.fg2, fontFamily: fonts.text, fontSize: 13, lineHeight: 19 }}>
             {agent.autopilotEnabled ? "Trades on its own, inside its plugins' limits." : "Off: the agent doesn't trade on its own."}
           </Text>
           <Toggle value={agent.autopilotEnabled} onChange={(v) => void patch({ autopilotEnabled: v })} disabled={saving} />
@@ -228,10 +228,10 @@ function HireRequests({ agentId, view, onDone }: { agentId: string; view: Hiring
     <Section title={pending.length ? `Waiting for you (${pending.length})` : "Hired agents"}>
       {pending.map((r) => (
         <Card key={r.id} label={`Hire ${who(r.agent)}`} meta={`$${r.priceUsd.toFixed(2)} ${r.token.toUpperCase()}`}>
-          <Text style={{ color: colors.fg, fontFamily: fonts.text, fontSize: 14.5, lineHeight: 21 }} numberOfLines={6}>
+          <Text style={{ color: colors.fg, fontFamily: fonts.text, fontSize: 14, lineHeight: 21 }} numberOfLines={6}>
             {r.brief}
           </Text>
-          {r.reason ? <Text style={{ color: colors.fg3, fontFamily: fonts.text, fontSize: 13.5 }}>Why: {r.reason}</Text> : null}
+          {r.reason ? <Text style={{ color: colors.fg3, fontFamily: fonts.text, fontSize: 13 }}>Why: {r.reason}</Text> : null}
           <View style={{ flexDirection: "row", gap: 8 }}>
             <View style={{ flex: 1 }}>
               <Button kind="primary" title="Approve and pay" icon="checkmark-circle-outline" loading={busy === r.id} onPress={() => void decide(r.id, true)} />
@@ -242,7 +242,7 @@ function HireRequests({ agentId, view, onDone }: { agentId: string; view: Hiring
           </View>
         </Card>
       ))}
-      {note ? <Text style={{ color: colors.fg3, fontFamily: fonts.text, fontSize: 13.5 }}>{note}</Text> : null}
+      {note ? <Text style={{ color: colors.fg3, fontFamily: fonts.text, fontSize: 13 }}>{note}</Text> : null}
       {view.jobs.length > 0 && (
         <Card style={{ paddingVertical: 4 }}>
           {view.jobs.slice(0, 5).map((j, i) => (
@@ -251,7 +251,7 @@ function HireRequests({ agentId, view, onDone }: { agentId: string; view: Hiring
         </Card>
       )}
       {view.limits ? (
-        <Text style={{ color: colors.fg3, fontFamily: fonts.text, fontSize: 12.5 }}>
+        <Text style={{ color: colors.fg3, fontFamily: fonts.text, fontSize: 12 }}>
           {view.limits.mode === "auto" ? "Hires on its own" : "Asks you first"} · up to ${view.limits.maxJobUsd} per job, ${view.limits.maxDailyUsd} a day (${view.spentToday.toFixed(2)} used today)
         </Text>
       ) : null}

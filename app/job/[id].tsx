@@ -100,7 +100,7 @@ export default function JobScreen() {
             <Text style={{ color: colors.fg2, fontFamily: fonts.textMedium, fontSize: 13 }}>
               {isClient ? `Hired ${data.agent.name}` : `Job for ${data.agent.name} · from ${hire.client}`}
             </Text>
-            <Text style={{ color: colors.fg, fontFamily: fonts.display, fontSize: 21, lineHeight: 25 }}>{hire.offerTitle}</Text>
+            <Text style={{ color: colors.fg, fontFamily: fonts.display, fontSize: 20, lineHeight: 25 }}>{hire.offerTitle}</Text>
           </View>
           <Num size={24} color={colors.accent}>
             {usd(hire.amountUsd, 0)}

@@ -53,7 +53,7 @@ export default function Home() {
         />
       }
     >
-      <Text style={{ color: colors.fg, fontFamily: fonts.display, fontSize: 38, letterSpacing: -1.6, lineHeight: 42, marginTop: 4 }}>Agents</Text>
+      <Text style={{ color: colors.fg, fontFamily: fonts.display, fontSize: 34, letterSpacing: -1.6, lineHeight: 42, marginTop: 4 }}>Agents</Text>
       {error && <ErrorText>{error}</ErrorText>}
       {!data && !error && <Skeleton lines={4} />}
 
@@ -78,7 +78,7 @@ export default function Home() {
               </Mono>
             </View>
             <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-              <Text style={{ fontFamily: fonts.textSemi, fontSize: 14.5, color: colors.onAccent }}>
+              <Text style={{ fontFamily: fonts.textSemi, fontSize: 14, color: colors.onAccent }}>
                 {running} working · {agents.length - running} idle
               </Text>
               {needsYou > 0 && (
@@ -142,10 +142,10 @@ function AgentRow({ agent: a, details }: { agent: Agent; details?: AgentDetails 
       <View style={{ flexDirection: "row", alignItems: "center", gap: 14, padding: 14, borderRadius: 24, backgroundColor: colors.card }}>
         <Orb symbol={a.symbol} mood={mood} size={50} />
         <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-          <Text style={{ color: colors.fg, fontFamily: fonts.textBold, fontSize: 17 }} numberOfLines={1}>
+          <Text style={{ color: colors.fg, fontFamily: fonts.textBold, fontSize: 16 }} numberOfLines={1}>
             {a.name}
           </Text>
-          <Text style={{ color: line.tone, fontFamily: fonts.textSemi, fontSize: 13.5 }} numberOfLines={1}>
+          <Text style={{ color: line.tone, fontFamily: fonts.textSemi, fontSize: 13 }} numberOfLines={1}>
             {line.text}
           </Text>
         </View>

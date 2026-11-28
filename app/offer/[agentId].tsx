@@ -109,7 +109,7 @@ export default function OfferScreen() {
                 <Ionicons name={s.icon} size={18} color={colors.accent} />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={{ color: colors.fg, fontFamily: fonts.textSemi, fontSize: 14.5 }}>
+                <Text style={{ color: colors.fg, fontFamily: fonts.textSemi, fontSize: 14 }}>
                   {i + 1}. {s.title}
                 </Text>
                 <Text style={t.hint}>{s.text}</Text>

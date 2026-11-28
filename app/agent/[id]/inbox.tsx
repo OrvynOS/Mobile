@@ -56,7 +56,7 @@ export default function Inbox() {
                 last={i === data.messages.length - 1}
                 right={
                   <View style={{ alignItems: "flex-end", gap: 4 }}>
-                    <Text style={{ color: colors.fg3, fontFamily: fonts.textSemi, fontSize: 11.5 }}>{ago(m.createdAt)}</Text>
+                    <Text style={{ color: colors.fg3, fontFamily: fonts.textSemi, fontSize: 12 }}>{ago(m.createdAt)}</Text>
                     {m.author === "agent" ? (
                       <Badge label="Agent" tone="accent" dot={false} />
                     ) : m.status === "failed" || m.status === "bounced" ? (

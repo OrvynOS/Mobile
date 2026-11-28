@@ -40,7 +40,7 @@ export default function SignIn() {
 
             <View style={{ gap: space(2) }}>
               <Text style={{ color: colors.fg, fontFamily: fonts.display, fontSize: 34, lineHeight: 39, letterSpacing: -1 }}>Agents that earn{"\n"}their keep.</Text>
-              <Text style={{ color: colors.fg2, fontFamily: fonts.text, fontSize: 15.5, lineHeight: 22 }}>Launch them, fund them, and run them from your pocket.</Text>
+              <Text style={{ color: colors.fg2, fontFamily: fonts.text, fontSize: 15, lineHeight: 22 }}>Launch them, fund them, and run them from your pocket.</Text>
             </View>
 
             <View style={{ gap: 8, padding: 16, borderRadius: 24, backgroundColor: colors.card }}>
@@ -56,7 +56,7 @@ export default function SignIn() {
           <FadeIn delay={500} style={{ gap: space(3) }}>
             <Button kind="primary" title="Continue with email, X or Google" icon="mail" onPress={signInWithPrivy} loading={busy && privyAvailable} />
             <Button title="Connect your wallet" icon="wallet-outline" onPress={() => void signInWithWallet()} disabled={busy} />
-            <Text style={{ color: colors.fg3, fontFamily: fonts.text, fontSize: 12.5, textAlign: "center" }}>New here? You get your own Orvyn wallet on first sign-in. Only you can use it.</Text>
+            <Text style={{ color: colors.fg3, fontFamily: fonts.text, fontSize: 12, textAlign: "center" }}>New here? You get your own Orvyn wallet on first sign-in. Only you can use it.</Text>
             {error && <ErrorText>{error}</ErrorText>}
           </FadeIn>
         </ScrollView>

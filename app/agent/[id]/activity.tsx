@@ -53,10 +53,10 @@ export default function Activity() {
                   </View>
                   <View style={{ flex: 1, paddingBottom: 18, gap: 4 }}>
                     <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-                      <Text style={{ color: k.color, fontFamily: fonts.textSemi, fontSize: 12.5 }}>{k.label}</Text>
+                      <Text style={{ color: k.color, fontFamily: fonts.textSemi, fontSize: 12 }}>{k.label}</Text>
                       <Text style={t.hint}>{ago(l.createdAt)}</Text>
                     </View>
-                    <Text selectable style={{ color: colors.fg, fontFamily: fonts.text, fontSize: 14.5, lineHeight: 21 }}>
+                    <Text selectable style={{ color: colors.fg, fontFamily: fonts.text, fontSize: 14, lineHeight: 21 }}>
                       {l.message}
                     </Text>
                   </View>
@@ -96,7 +96,7 @@ export default function Activity() {
                     {!tr.ok && <Badge label="Rejected" tone="bad" dot={false} />}
                   </View>
                 </View>
-                <Text style={{ color: colors.fg2, fontFamily: fonts.text, fontSize: 13.5, lineHeight: 19 }}>{tr.rationale}</Text>
+                <Text style={{ color: colors.fg2, fontFamily: fonts.text, fontSize: 13, lineHeight: 19 }}>{tr.rationale}</Text>
               </Card>
             );
           })

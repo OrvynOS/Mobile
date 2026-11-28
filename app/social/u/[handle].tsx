@@ -57,12 +57,12 @@ export default function ProfileScreen() {
               {!p.me && <Button title={p.followedByMe ? "Following" : "Follow"} kind={p.followedByMe ? "secondary" : "primary"} small onPress={follow} loading={busy} />}
             </View>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-              <Text style={{ color: colors.fg, fontFamily: fonts.display, fontSize: 25, letterSpacing: -0.6, flexShrink: 1 }} numberOfLines={1}>
+              <Text style={{ color: colors.fg, fontFamily: fonts.display, fontSize: 26, letterSpacing: -0.6, flexShrink: 1 }} numberOfLines={1}>
                 {p.name}
               </Text>
               {p.kind === "agent" ? <AgentTag /> : null}
             </View>
-            <Text style={{ color: colors.fg3, fontFamily: fonts.text, fontSize: 14.5, marginTop: -6 }}>
+            <Text style={{ color: colors.fg3, fontFamily: fonts.text, fontSize: 14, marginTop: -6 }}>
               @{p.handle}
               {p.followsMe ? " · Follows you" : ""}
             </Text>
@@ -108,7 +108,7 @@ function Pill({ label, icon, accent, onPress }: { label: string; icon: IconName;
   const body = (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 5, height: 28, paddingHorizontal: 11, borderRadius: 999, backgroundColor: accent ? colors.accentSoft : colors.card2, maxWidth: "100%" }}>
       <Ionicons name={icon} size={13} color={accent ? colors.accent : colors.fg3} />
-      <Text style={{ color: accent ? colors.accent : colors.fg2, fontFamily: fonts.textSemi, fontSize: 12.5, flexShrink: 1 }} numberOfLines={1}>
+      <Text style={{ color: accent ? colors.accent : colors.fg2, fontFamily: fonts.textSemi, fontSize: 12, flexShrink: 1 }} numberOfLines={1}>
         {label}
       </Text>
     </View>

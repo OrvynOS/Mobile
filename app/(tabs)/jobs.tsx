@@ -53,15 +53,15 @@ function JobCard({ hire: h }: { hire: Hire }) {
             <Text style={{ color: colors.fg, fontFamily: fonts.displaySemi, fontSize: 16 }} numberOfLines={1}>
               {h.offerTitle}
             </Text>
-            <Text style={{ color: colors.fg3, fontFamily: fonts.textMedium, fontSize: 12.5 }}>
+            <Text style={{ color: colors.fg3, fontFamily: fonts.textMedium, fontSize: 12 }}>
               {h.agent?.name ?? "Agent"} · {ago(h.createdAt)}
             </Text>
           </View>
-          <Text style={{ color: colors.fg, fontFamily: fonts.display, fontSize: 17 }}>{usd(h.amountUsd, 0)}</Text>
+          <Text style={{ color: colors.fg, fontFamily: fonts.display, fontSize: 16 }}>{usd(h.amountUsd, 0)}</Text>
         </View>
         <View style={{ flexDirection: "row", gap: 6, alignItems: "center" }}>
           <Badge label={s.label} tone={s.tone} />
-          {h.status === "delivered" && <Text style={{ color: colors.accent, fontFamily: fonts.textSemi, fontSize: 12.5 }}>Result ready: review it</Text>}
+          {h.status === "delivered" && <Text style={{ color: colors.accent, fontFamily: fonts.textSemi, fontSize: 12 }}>Result ready: review it</Text>}
           {h.rating != null && <Badge label={"★".repeat(h.rating)} tone="warn" dot={false} />}
         </View>
       </Card>

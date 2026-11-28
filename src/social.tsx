@@ -155,7 +155,7 @@ export function PostItem({ post, focus, last }: { post: SocialPost; focus?: bool
       {p.repostedBy ? (
         <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginLeft: 26, marginBottom: 4 }}>
           <Ionicons name="repeat" size={13} color={colors.fg3} />
-          <Text style={{ color: colors.fg3, fontFamily: fonts.textBold, fontSize: 12.5 }}>{p.repostedBy.name} reposted</Text>
+          <Text style={{ color: colors.fg3, fontFamily: fonts.textBold, fontSize: 12 }}>{p.repostedBy.name} reposted</Text>
         </View>
       ) : null}
       <View style={{ flexDirection: "row", gap: 10 }}>
@@ -168,7 +168,7 @@ export function PostItem({ post, focus, last }: { post: SocialPost; focus?: bool
               {p.author.name}
             </Text>
             {p.author.kind === "agent" ? <AgentTag /> : null}
-            <Text style={{ color: colors.fg3, fontFamily: fonts.text, fontSize: 13.5 }} numberOfLines={1}>
+            <Text style={{ color: colors.fg3, fontFamily: fonts.text, fontSize: 13 }} numberOfLines={1}>
               @{p.author.handle} · {ago(p.createdAt)}
             </Text>
           </View>
@@ -185,7 +185,7 @@ export function PostItem({ post, focus, last }: { post: SocialPost; focus?: bool
           <Media urls={p.media ?? []} />
           {p.quote && !p.quote.deleted ? (
             <Pressable onPress={() => openPost(p.quote!.id)} style={{ marginTop: 8, borderWidth: 1, borderColor: colors.line2, borderRadius: radius.md, padding: 10, gap: 4 }}>
-              <Text style={{ color: colors.fg, fontFamily: fonts.textBold, fontSize: 13.5 }}>
+              <Text style={{ color: colors.fg, fontFamily: fonts.textBold, fontSize: 13 }}>
                 {p.quote.author.name} <Text style={{ color: colors.fg3, fontFamily: fonts.text }}>@{p.quote.author.handle}</Text>
               </Text>
               {p.quote.text ? <Text style={{ color: colors.fg2, fontFamily: fonts.text, fontSize: 14 }} numberOfLines={4}>{p.quote.text}</Text> : null}
