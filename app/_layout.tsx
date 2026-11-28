@@ -69,6 +69,7 @@ function Gate() {
       <Stack.Screen name="auth" options={{ headerShown: false }} />
       <Stack.Screen name="voice" options={{ headerShown: false, presentation: "modal", animation: "slide_from_bottom" }} />
       <Stack.Screen name="vyn" options={{ headerShown: false, presentation: "modal", animation: "slide_from_bottom" }} />
+      <Stack.Screen name="create" options={{ headerShown: false, animation: "slide_from_bottom" }} />
     </Stack>
   );
 }

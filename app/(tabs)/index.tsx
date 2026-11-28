@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
-import { Linking, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { router } from "expo-router";
 import { api } from "@/api";
-import { APP_URL } from "@/config";
 import { num, pct } from "@/format";
 import { MOODS, colors, fonts } from "@/theme";
 import type { AgentDetails, MyAgent, PriceSeries } from "@/types";
@@ -64,7 +63,7 @@ export default function Home() {
             <P faint style={{ textAlign: "center" }}>
               It gets its own wallet, inbox and income, and a token if you want one. Create it on the web, then run it from here.
             </P>
-            <Button kind="primary" title="Create an agent" icon="add" onPress={() => Linking.openURL(`${APP_URL}/create`)} />
+            <Button kind="primary" title="Create an agent" icon="add" onPress={() => router.push("/create")} />
           </Empty>
         </Card>
       )}

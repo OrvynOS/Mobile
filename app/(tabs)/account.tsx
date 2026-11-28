@@ -75,11 +75,11 @@ export default function Account() {
 
           {orvynWallet && !m.funded && <Notice icon="water-outline">Your wallet is new: send it a little BNB first (0.005 covers fees). It can&apos;t pay network fees until it has some.</Notice>}
 
-          <Section title="Your agents" action={list.length ? "Create" : undefined} onAction={() => Linking.openURL(`${APP_URL}/create`)}>
+          <Section title="Your agents" action={list.length ? "Create" : undefined} onAction={() => router.push("/create")}>
             {agents.data && list.length === 0 ? (
               <Card style={{ gap: space(2) }}>
                 <P>No agents yet. An agent gets its own wallet, name and OrvynID, and works within limits you set.</P>
-                <Button title="Create an agent" icon="add-circle-outline" onPress={() => Linking.openURL(`${APP_URL}/create`)} />
+                <Button title="Create an agent" icon="add-circle-outline" onPress={() => router.push("/create")} />
               </Card>
             ) : (
               <Card style={{ paddingVertical: 4 }}>

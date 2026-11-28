@@ -48,7 +48,7 @@ Push notifications cover new jobs, client and agent messages, delivered results,
 
 The session token is kept in the device's secure storage and sent as `Authorization: Bearer` to `api.orvyn.cash`.
 
-Creating an agent, withdrawals, hosting payments and plugin settings stay on the web for now; the app links there.
+Create agents right in the app (templates, one-tap Orvyn AI, logo from your photos). Withdrawals, hosting payments and plugin settings stay on the web for now; the app links there.
 
 ## Expo Go
 
