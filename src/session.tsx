@@ -7,24 +7,23 @@
  * - Their own wallet (MetaMask, Binance Wallet…): the app opens app.orvyn.cash/mobile/connect in a
  *   browser tab, the person signs in there (SIWE), and a one-time code comes back (PKCE-protected)
  *   for an Orvyn session. Actions that need their wallet's signature open in the browser.
- * - Demo: sample data on the device (src/demo.ts), nothing sent anywhere.
  *
- * Privy's SDK is only loaded when it's configured (EXPO_PUBLIC_PRIVY_APP_ID), so the demo also
- * runs in Expo Go. The session token lives in the device's secure storage.
+ * Privy's SDK is only loaded when it's configured (EXPO_PUBLIC_PRIVY_APP_ID). The session token
+ * lives in the device's secure storage.
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import * as SecureStore from "expo-secure-store";
 import * as WebBrowser from "expo-web-browser";
 import * as Crypto from "expo-crypto";
 import * as Linking from "expo-linking";
-import { ApiError, api, setApiToken, setDemo, setUnauthorizedHandler } from "./api";
+import { ApiError, api, setApiToken, setUnauthorizedHandler } from "./api";
 import { base64url } from "./base64";
 import { APP_URL, AUTH_REDIRECT, PRIVY_ENABLED } from "./config";
 import { sendCalls, type UnsignedCall } from "./evm";
 import type { PrivyHandle } from "./privy";
 import { registerForPush, unregisterPush } from "./push";
 
-type Method = "privy" | "wallet" | "demo";
+type Method = "privy" | "wallet";
 interface Stored {
   token: string;
   accountId: string;
@@ -35,13 +34,11 @@ interface SessionState {
   ready: boolean;
   accountId: string | null;
   method: Method | null;
-  demo: boolean;
   busy: boolean;
   error: string | null;
   privyAvailable: boolean;
   signInWithPrivy: () => void;
   signInWithWallet: () => Promise<void>;
-  startDemo: () => Promise<void>;
   signOut: () => Promise<void>;
   /** The embedded wallet, sending calls in-app (Orvyn wallet only), or null. */
   wallet: () => { address: string; sendCalls: (calls: UnsignedCall[]) => Promise<string[]> } | null;
@@ -66,7 +63,6 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const waitingForPrivy = useRef(false);
 
   const save = useCallback(async (next: Stored | null) => {
-    setDemo(next?.method === "demo");
     setApiToken(next?.token ?? null);
     setSession(next);
     if (next) await SecureStore.setItemAsync(KEY, JSON.stringify(next));
@@ -80,7 +76,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         const raw = await SecureStore.getItemAsync(KEY);
         if (raw) {
           const stored = JSON.parse(raw) as Stored;
-          setDemo(stored.method === "demo");
+          // The demo that older versions had is gone: a demo session just signs out.
+          if ((stored.method as string) === "demo") {
+            await save(null);
+            return;
+          }
           setApiToken(stored.token);
           setSession(stored);
           // Signed out only if the API says the session is gone (not when offline).
@@ -99,7 +99,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const signOut = useCallback(async () => {
     setBusy(true);
     try {
-      if (session?.method !== "demo") await unregisterPush().catch(() => undefined);
+      await unregisterPush().catch(() => undefined);
       if (session?.method === "privy") await privy?.logout().catch(() => undefined);
       await save(null);
     } finally {
@@ -114,7 +114,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   // Push notifications for whoever's really signed in.
   useEffect(() => {
-    if (session && session.method !== "demo") registerForPush().catch((e) => console.warn("[push]", e));
+    if (session) registerForPush().catch((e) => console.warn("[push]", e));
   }, [session]);
 
   // Privy finished signing in and the wallet exists: swap its identity token for an Orvyn session.
@@ -135,7 +135,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const signInWithPrivy = useCallback(() => {
     if (!PRIVY_ENABLED || !privy) {
-      setError("Email and social sign-in isn't set up in this build (EXPO_PUBLIC_PRIVY_APP_ID). Try the demo instead.");
+      setError("Email and social sign-in isn't set up in this build (EXPO_PUBLIC_PRIVY_APP_ID). Connect your wallet instead.");
       return;
     }
     setError(null);
@@ -168,14 +168,6 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     }
   }, [save]);
 
-  const startDemo = useCallback(async () => {
-    setError(null);
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { resetDemo, DEMO_ACCOUNT } = require("./demo") as typeof import("./demo");
-    resetDemo();
-    await save({ token: "demo", accountId: DEMO_ACCOUNT, method: "demo" });
-  }, [save]);
-
   const wallet = useCallback(() => {
     if (session?.method !== "privy" || !privy?.address) return null;
     // Only send from the wallet that is this session's account.
@@ -189,17 +181,15 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       ready,
       accountId: session?.accountId ?? null,
       method: session?.method ?? null,
-      demo: session?.method === "demo",
       busy,
       error,
       privyAvailable: PRIVY_ENABLED,
       signInWithPrivy,
       signInWithWallet,
-      startDemo,
       signOut,
       wallet,
     }),
-    [ready, session, busy, error, signInWithPrivy, signInWithWallet, startDemo, signOut, wallet],
+    [ready, session, busy, error, signInWithPrivy, signInWithWallet, signOut, wallet],
   );
   return (
     <SessionContext.Provider value={value}>

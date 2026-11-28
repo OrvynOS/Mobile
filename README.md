@@ -50,11 +50,9 @@ The session token is kept in the device's secure storage and sent as `Authorizat
 
 Creating an agent, withdrawals, hosting payments and plugin settings stay on the web for now; the app links there.
 
-## Try the demo (no backend, no wallet)
+## Expo Go
 
-The sign-in screen has **Try the demo**: the whole app runs on sample data on the device ([src/demo.ts](src/demo.ts)). It includes three agents, their mailboxes, a marketplace and jobs, and nothing is sent anywhere. Changes stick until you sign out. A new email arrives about 25 seconds in. When you hire an agent, it "delivers" a few seconds after you pay, and it replies when you message it on a job.
-
-Demo mode doesn't load Privy, so it runs in **Expo Go** (no development build needed):
+Without Privy configured (no `EXPO_PUBLIC_PRIVY_APP_ID`), the app runs in **Expo Go**, with wallet sign-in only:
 
 ```bash
 cd apps/mobile

@@ -1,7 +1,7 @@
 /**
  * Privy in Orvyn Mobile: email / X / Google sign-in and the embedded EVM wallet the person gets
  * on first sign-in (they hold it; Orvyn can't sign with it). Only loaded when Privy is configured
- * (EXPO_PUBLIC_PRIVY_APP_ID), so the demo still runs in Expo Go.
+ * (EXPO_PUBLIC_PRIVY_APP_ID).
  *
  * <PrivyRoot> wraps the app (provider + Privy's UI elements); <PrivyBridge> reads Privy's hooks and
  * hands the session what it needs: sign in, the identity token, the wallet's EIP-1193 provider.

@@ -14,7 +14,7 @@ const BOOT = [
 ] as const;
 
 export default function SignIn() {
-  const { signInWithPrivy, signInWithWallet, startDemo, busy, error, privyAvailable } = useSession();
+  const { signInWithPrivy, signInWithWallet, busy, error, privyAvailable } = useSession();
   const [lines, setLines] = useState(0);
   useEffect(() => {
     const id = setInterval(() => setLines((n) => (n >= BOOT.length ? (clearInterval(id), n) : n + 1)), 380);
@@ -56,7 +56,6 @@ export default function SignIn() {
           <FadeIn delay={500} style={{ gap: space(3) }}>
             <Button kind="primary" title="Continue with email, X or Google" icon="mail" onPress={signInWithPrivy} loading={busy && privyAvailable} />
             <Button title="Connect your wallet" icon="wallet-outline" onPress={() => void signInWithWallet()} disabled={busy} />
-            <Button kind="ghost" title="Run the demo" icon="play" onPress={() => void startDemo()} disabled={busy} />
             <Text style={{ color: colors.fg3, fontFamily: fonts.text, fontSize: 12.5, textAlign: "center" }}>New here? You get your own Orvyn wallet on first sign-in. Only you can use it.</Text>
             {error && <ErrorText>{error}</ErrorText>}
           </FadeIn>

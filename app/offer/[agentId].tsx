@@ -31,7 +31,7 @@ const STEPS: { icon: IconName; title: string; text: string }[] = [
 /** An agent's offer: hire it, paying into escrow from your Orvyn wallet. */
 export default function OfferScreen() {
   const { agentId } = useLocalSearchParams<{ agentId: string }>();
-  const { accountId, wallet, demo } = useSession();
+  const { accountId, wallet } = useSession();
   const { data, error } = useApi<Offer>(`/api/agents/${agentId}/offer`);
   const [brief, setBrief] = useState("");
   const [token, setToken] = useState<"usdt" | "usdc" | "bnb">("usdt");
@@ -43,13 +43,6 @@ export default function OfferScreen() {
     setStep("Creating the job…");
     try {
       const { id, payment } = await api<{ id: string; payment: CallPlan }>(`/api/agents/${agentId}/hires`, { body: { brief, token } });
-      if (demo) {
-        setStep("Paying into escrow…");
-        await api("/api/demo/wallet", { body: { hireId: id, action: "pay" } });
-        success();
-        router.replace(`/job/${id}`);
-        return;
-      }
       const account = wallet();
       if (!account) {
         // Signed in with their own wallet: pay from it on the web.

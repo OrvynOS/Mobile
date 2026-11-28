@@ -24,7 +24,7 @@ const stageOf = (status: string) => ({ awaiting_payment: -1, funded: 1, delivere
 /** One marketplace job, for its client or the agent's creator. */
 export default function JobScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { wallet, demo } = useSession();
+  const { wallet } = useSession();
   const { data, error, refreshing, refresh } = useApi<JobResponse>(`/api/hires/${id}`);
   const [message, setMessage] = useState("");
   const [review, setReview] = useState("");
@@ -40,21 +40,18 @@ export default function JobScreen() {
     return () => clearInterval(timer);
   }, [status, refresh]);
 
-  /** A wallet action: in the demo it just happens; with the Orvyn wallet it's signed here; their own wallet uses the web. */
+  /** A wallet action: with the Orvyn wallet it's signed here; their own wallet uses the web. */
   async function walletAction(label: string, run: (account: NonNullable<ReturnType<typeof wallet>>) => Promise<unknown>) {
     setBusy(label);
     setActionError(null);
     try {
-      if (demo) await api("/api/demo/wallet", { body: { hireId: id, action: label } });
-      else {
-        const account = wallet();
-        if (!account) {
-          await Linking.openURL(`${APP_URL}/hires/${id}`);
-          return;
-        }
-        await run(account);
-        await api(`/api/hires/${id}/sync`, { body: {} }).catch(() => undefined);
+      const account = wallet();
+      if (!account) {
+        await Linking.openURL(`${APP_URL}/hires/${id}`);
+        return;
       }
+      await run(account);
+      await api(`/api/hires/${id}/sync`, { body: {} }).catch(() => undefined);
       success();
       await refresh();
     } catch (e) {

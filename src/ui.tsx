@@ -661,18 +661,6 @@ export function Bubble({ text, meta, side }: { text: string; meta: string; side:
   );
 }
 
-export function DemoBanner({ onExit }: { onExit: () => void }) {
-  return (
-    <View style={[s.notice, { backgroundColor: colors.accentSoft }]}>
-      <Ionicons name="flask-outline" size={17} color={colors.accent} />
-      <Text style={{ color: colors.fg, fontFamily: fonts.textMedium, fontSize: 13.5, flex: 1 }}>Demo: sample data, nothing is real.</Text>
-      <Text style={{ color: colors.accent, fontFamily: fonts.textBold, fontSize: 13.5 }} onPress={onExit}>
-        Exit
-      </Text>
-    </View>
-  );
-}
-
 // ---------------------------------------------------------------------------------------------
 // Styles
 // ---------------------------------------------------------------------------------------------

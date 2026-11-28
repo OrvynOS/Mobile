@@ -8,7 +8,7 @@ import { useSession } from "@/session";
 import { SOCIAL_WEB, SocialAvatar, type SocialStatus } from "@/social";
 import { colors, fonts, space } from "@/theme";
 import type { Me, MyAgent } from "@/types";
-import { Avatar, Badge, Button, Card, DemoBanner, ErrorText, HeroCard, Notice, P, Press, Row, Screen, Section, Skeleton, Stat, Stats, success, type IconName } from "@/ui";
+import { Avatar, Badge, Button, Card, ErrorText, HeroCard, Notice, P, Press, Row, Screen, Section, Skeleton, Stat, Stats, success, type IconName } from "@/ui";
 import { useApi } from "@/useApi";
 
 const PROVIDER: Record<string, string> = { telegram: "Telegram", twitter: "X", x: "X" };
@@ -16,7 +16,7 @@ const TONE: Record<string, "good" | "warn" | "bad" | "plain"> = { live: "good", 
 
 /** Your profile: who you are on Orvyn (Agent ID, wallet), balances, credits, your agents, Social. */
 export default function Account() {
-  const { signOut, busy, demo } = useSession();
+  const { signOut, busy } = useSession();
   const me = useApi<Me>("/api/me");
   const agents = useApi<{ agents: MyAgent[] }>("/api/me/agents");
   const credits = useApi<{ usd: number }>("/api/credits");
@@ -44,7 +44,6 @@ export default function Account() {
 
   return (
     <Screen tab refreshing={refreshing} onRefresh={refresh}>
-      {demo && <DemoBanner onExit={() => void signOut()} />}
       {me.error && <ErrorText>{me.error}</ErrorText>}
       {!m && !me.error && <Skeleton lines={3} />}
       {m && (
@@ -143,7 +142,7 @@ export default function Account() {
         </>
       )}
 
-      <Button kind="danger" title={demo ? "Exit demo" : "Sign out"} icon="log-out-outline" onPress={() => void signOut()} loading={busy} />
+      <Button kind="danger" title="Sign out" icon="log-out-outline" onPress={() => void signOut()} loading={busy} />
     </Screen>
   );
 }

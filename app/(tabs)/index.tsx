@@ -4,10 +4,9 @@ import { router } from "expo-router";
 import { api } from "@/api";
 import { APP_URL } from "@/config";
 import { num, pct } from "@/format";
-import { useSession } from "@/session";
 import { MOODS, colors, fonts } from "@/theme";
 import type { AgentDetails, MyAgent, PriceSeries } from "@/types";
-import { Button, Card, DemoBanner, Empty, ErrorText, FeedLine, HeroCard, IconButton, Mono, Num, OsHeader, Orb, P, Press, Screen, Section, Skeleton, Sparkline, moodOf } from "@/ui";
+import { Button, Card, Empty, ErrorText, FeedLine, HeroCard, IconButton, Mono, Num, OsHeader, Orb, P, Press, Screen, Section, Skeleton, Sparkline, moodOf } from "@/ui";
 import { useApi } from "@/useApi";
 
 type Agent = MyAgent & { token?: { change24h?: number } | null; createdAt?: number };
@@ -24,7 +23,6 @@ function statusLine(a: Agent, mood: keyof typeof MOODS): { text: string; tone: s
 
 /** Home: your agents, what they hold together, and what they've been doing. */
 export default function Home() {
-  const { demo, signOut } = useSession();
   const { data, error, refreshing, refresh } = useApi<{ agents: Agent[] }>("/api/me/agents");
   const agents = data?.agents ?? [];
   const details = useDetails(agents.map((a) => a.id));
@@ -57,7 +55,6 @@ export default function Home() {
       }
     >
       <Text style={{ color: colors.fg, fontFamily: fonts.display, fontSize: 38, letterSpacing: -1.6, lineHeight: 42, marginTop: 4 }}>Agents</Text>
-      {demo && <DemoBanner onExit={() => void signOut()} />}
       {error && <ErrorText>{error}</ErrorText>}
       {!data && !error && <Skeleton lines={4} />}
 

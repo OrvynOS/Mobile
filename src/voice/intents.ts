@@ -1,6 +1,6 @@
 /**
  * Voice commands: turn what someone said into an action, on the device (no AI call, no keys, works
- * offline and in the demo). Matching is forgiving: agents by name, handle or ticker; numbers in
+ * offline). Matching is forgiving: agents by name, handle or ticker; numbers in
  * digits or words; lots of ways to say the same thing.
  */
 

@@ -73,7 +73,7 @@ function Gate() {
   );
 }
 
-/** Privy's provider and UI (only when Privy is configured, so the demo runs in Expo Go). */
+/** Privy's provider and UI (only when Privy is configured). */
 function WithPrivy({ children }: { children: ReactNode }) {
   if (!PRIVY_ENABLED) return <>{children}</>;
   // eslint-disable-next-line @typescript-eslint/no-require-imports

@@ -21,21 +21,7 @@ export const setUnauthorizedHandler = (fn: (() => void) | null) => {
   onUnauthorized = fn;
 };
 
-/** Demo mode: requests are answered on the device from sample data (src/demo.ts). */
-let demo = false;
-export const setDemo = (on: boolean) => {
-  demo = on;
-};
-
 export async function api<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
-  if (demo) {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { demoApi } = require("./demo") as typeof import("./demo");
-    const method = init.method ?? (init.body === undefined ? "GET" : "POST");
-    const result = await demoApi(method, path, init.body);
-    if (result.status >= 400) throw new ApiError(result.status, (result.data as { error?: string })?.error ?? "Request failed");
-    return result.data as T;
-  }
   let res: Response;
   try {
     res = await fetch(`${API_URL}${path}`, {
