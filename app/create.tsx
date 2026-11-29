@@ -460,7 +460,7 @@ export default function CreateScreen() {
               onChangeText={(v) => set("strategy", v)}
             />
             <Text style={{ fontFamily: fonts.textSemi, color: colors.fg2, fontSize: 13, marginTop: 4 }}>Hosting</Text>
-            <Choice on={d.billingMode === "manual"} onPress={() => set("billingMode", "manual")} icon="card-outline" title="I pay monthly" text="USDT, USDC, BNB or Binance Pay. 3 days free, then $20 a month." />
+            <Choice on={d.billingMode === "manual"} onPress={() => set("billingMode", "manual")} icon="card-outline" title="I pay monthly" text="USDT, USDC, BNB or Binance Pay. From $20 a month, paid before it starts." />
             <Choice on={d.billingMode === "autopay"} onPress={() => set("billingMode", "autopay")} icon="sync-outline" title="The agent pays itself" text="Its hosting is paid from its own treasury." />
           </>
         )}
@@ -507,7 +507,7 @@ export default function CreateScreen() {
                   ["identity", "Public page", d.handle ? `${d.handle}.${ROOT}` : "Made from the ticker"],
                   ["token", "Token", d.launchpad === "none" ? "No token yet" : `${d.launchpad === "flap" ? "Flap" : "four.meme"} · ${d.tax.feeRate}% tax`],
                   ["brain", "Brain", ai ? `${ai.provider === "orvyn" ? "Orvyn AI" : ai.provider} · ${ai.model.split("/").pop()}` : "Not chosen"],
-                  ["behaviour", "Hosting", d.billingMode === "autopay" ? "The agent pays itself" : "You pay · 3 days free, then $20/mo"],
+                  ["behaviour", "Hosting", d.billingMode === "autopay" ? "The agent pays itself" : "You pay monthly · from $20, before it starts"],
                   ["capabilities", "Capabilities", pluginNames.length ? pluginNames.join(", ") : "Chat and market data"],
                 ] as const
               ).map(([to, k, v], i) => (
