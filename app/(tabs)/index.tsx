@@ -96,6 +96,7 @@ export default function Home() {
           </View>
 
           <Button title="Explore agents" icon="compass-outline" onPress={() => router.push("/explore")} />
+          <Button title="Play Ace and Kizuna" icon="game-controller-outline" onPress={() => router.push("/games")} />
 
           {feed.length > 0 && (
             <Section title="Activity">

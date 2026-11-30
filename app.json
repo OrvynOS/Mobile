@@ -4,7 +4,7 @@
     "slug": "orvyn",
     "scheme": "orvyn",
     "version": "0.1.0",
-    "orientation": "portrait",
+    "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#000000",
@@ -12,7 +12,11 @@
       "bundleIdentifier": "cash.orvyn.app",
       "supportsTablet": true,
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSMicrophoneUsageDescription": "Orvyn listens when you hold the mic button so you can talk to Vyn instead of typing.",
+        "NSSpeechRecognitionUsageDescription": "Orvyn turns what you say to Vyn into text on your phone.",
+        "NSPhotoLibraryUsageDescription": "Orvyn uses a photo you pick as your agent's logo.",
+        "NSMotionUsageDescription": "Ace can steer your car when you tilt your phone."
       }
     },
     "android": {
@@ -20,7 +24,12 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#000000"
-      }
+      },
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.VIBRATE"
+      ]
     },
     "plugins": [
       "expo-router",
@@ -41,7 +50,13 @@
           "backgroundColor": "#000000"
         }
       ],
-      "expo-speech-recognition",
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Orvyn listens when you hold the mic button so you can talk to Vyn instead of typing.",
+          "speechRecognitionPermission": "Orvyn turns what you say to Vyn into text on your phone."
+        }
+      ],
       [
         "expo-image-picker",
         {

@@ -1,4 +1,6 @@
-import { Linking, Share, Text, View } from "react-native";
+import { useCallback, useEffect, useState } from "react";
+import { AppState, Linking, Share, Text, View } from "react-native";
+import { check as checkPermission, ensure as ensurePermission, PERMISSIONS, type PermissionState } from "@/permissions";
 import { router } from "expo-router";
 import * as Clipboard from "expo-clipboard";
 import { Ionicons } from "@expo/vector-icons";
@@ -132,6 +134,10 @@ export default function Account() {
             </Card>
           </Section>
 
+          <Section title="Permissions">
+            <PermissionsCard />
+          </Section>
+
           <Section title="Orvyn">
             <Card style={{ paddingVertical: 4 }}>
               <Row icon="sparkles-outline" iconTone="accent" title="Vyn" subtitle="Your assistant: the same conversations as Vyn desktop" onPress={() => router.push("/vyn")} />
@@ -157,4 +163,42 @@ function Chip({ label, icon, accent, mono, onPress }: { label: string; icon?: Ic
     </View>
   );
   return onPress ? <Press onPress={onPress}>{body}</Press> : body;
+}
+
+/** What the app may use on this phone, and a tap to allow it (or open Settings if it was refused). */
+function PermissionsCard() {
+  const [states, setStates] = useState<Record<string, PermissionState>>({});
+  const load = useCallback(async () => {
+    const next: Record<string, PermissionState> = {};
+    for (const p of PERMISSIONS) next[p.kind] = await checkPermission(p.kind);
+    setStates(next);
+  }, []);
+  useEffect(() => {
+    void load();
+    const sub = AppState.addEventListener("change", (s) => s === "active" && void load());
+    return () => sub.remove();
+  }, [load]);
+  return (
+    <Card style={{ paddingVertical: 4 }}>
+      {PERMISSIONS.map((p, i) => {
+        const st = states[p.kind];
+        const label = st === "granted" ? "Allowed" : st === "unavailable" ? "Not in this build" : st === "blocked" || st === "denied" ? "Off" : "Not asked";
+        return (
+          <Row
+            key={p.kind}
+            icon={p.kind === "notifications" ? "notifications-outline" : p.kind === "microphone" ? "mic-outline" : "image-outline"}
+            iconTone={st === "granted" ? "good" : "plain"}
+            title={p.title}
+            subtitle={p.why}
+            right={<Badge label={label} tone={st === "granted" ? "good" : "plain"} />}
+            onPress={st === "granted" || st === "unavailable" ? undefined : async () => {
+              await ensurePermission(p.kind);
+              await load();
+            }}
+            last={i === PERMISSIONS.length - 1}
+          />
+        );
+      })}
+    </Card>
+  );
 }

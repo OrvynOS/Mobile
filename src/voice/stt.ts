@@ -5,6 +5,7 @@
  */
 
 import { requireOptionalNativeModule } from "expo";
+import { ensure } from "../permissions";
 
 type Sub = { remove(): void };
 interface Native {
@@ -53,8 +54,8 @@ export interface ListenHandlers {
 export async function listen(h: ListenHandlers): Promise<() => void> {
   const m = native();
   if (!m) throw new Error("Voice input needs the Orvyn app build. In Expo Go, type or tap a command.");
-  const perm = await m.requestPermissionsAsync();
-  if (!perm.granted) throw new Error("Orvyn needs microphone and speech permission to hear you. You can turn it on in Settings.");
+  // the system prompt the first time; after a refusal, an explanation and a way to Settings
+  if (!(await ensure("microphone"))) throw new Error("Orvyn needs microphone and speech permission to hear you. You can turn it on in Settings.");
 
   const subs: Sub[] = [];
   const done = () => subs.splice(0).forEach((s) => s.remove());

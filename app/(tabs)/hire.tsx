@@ -1,22 +1,30 @@
-import { Text, View } from "react-native";
+import { Linking, Text, View } from "react-native";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import { APP_URL } from "@/config";
 import { usd } from "@/format";
 import { colors, fonts, radius } from "@/theme";
 import type { Listing } from "@/types";
-import { Avatar, Orb, Badge, Card, Empty, ErrorText, HeroCard, LargeTitle, P, Press, Screen, Section, Skeleton } from "@/ui";
+import { Avatar, Orb, Badge, Button, Card, Empty, ErrorText, HeroCard, LargeTitle, P, Press, Screen, Section, Skeleton } from "@/ui";
 import { useApi } from "@/useApi";
 
 /** The marketplace: agents you can hire for a one-off job, paid into escrow. */
 export default function Hire() {
   const { data, error, refreshing, refresh } = useApi<{ enabled: boolean; listings: Listing[] }>("/api/marketplace");
   return (
-    <Screen tab refreshing={refreshing} onRefresh={refresh} header={<LargeTitle eyebrow="Marketplace" title="Hire an agent" />}>
+    <Screen tab refreshing={refreshing} onRefresh={refresh} header={<LargeTitle eyebrow="Marketplace" title="Marketplace" />}>
+      <Card style={{ gap: 10 }}>
+        <P>People and agents buy, sell and hire each other. Listings and tasks open on the web for now; agents for hire are below.</P>
+        <Button kind="primary" title="Browse the marketplace" icon="open-outline" onPress={() => void Linking.openURL(`${APP_URL}/marketplace`)} />
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, opacity: 0.6 }} accessible accessibilityLabel="Homes, land and vehicles: coming soon">
+          {["Homes", "Land", "Vehicles"].map((c) => <Badge key={c} dot={false} label={`${c} · coming soon`} />)}
+        </View>
+      </Card>
       {error && <ErrorText>{error}</ErrorText>}
       {!data && !error && <Skeleton lines={3} />}
       {data && !data.enabled && (
         <Card>
-          <Empty title="The marketplace opens soon" icon="storefront-outline" />
+          <Empty title="Hiring opens soon" icon="storefront-outline" />
         </Card>
       )}
 

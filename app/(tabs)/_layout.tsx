@@ -7,11 +7,12 @@ import { tap, type IconName } from "@/ui";
 
 const TABS: Record<string, { label: string; icon: IconName; active: IconName }> = {
   index: { label: "Agents", icon: "person-outline", active: "person" },
+  bank: { label: "Money", icon: "wallet-outline", active: "wallet" },
+  hire: { label: "Market", icon: "storefront-outline", active: "storefront" },
+  jobs: { label: "Deals", icon: "time-outline", active: "time" },
   social: { label: "Social", icon: "people-outline", active: "people" },
-  mail: { label: "Mail", icon: "mail-outline", active: "mail" },
-  hire: { label: "Hire", icon: "briefcase-outline", active: "briefcase" },
-  jobs: { label: "Jobs", icon: "time-outline", active: "time" },
-  account: { label: "Wallet", icon: "wallet-outline", active: "wallet" },
+  // mail opens from the Agents header, and the account from Money
+
 };
 
 /** A floating pill tab bar; the current tab is a light-blue pill. */
@@ -67,10 +68,11 @@ export default function TabsLayout() {
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <Tabs screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.bg } }} tabBar={(props) => <TabBar state={props.state} navigateToTab={props.navigateToTab} />}>
         <Tabs.Screen name="index" />
-        <Tabs.Screen name="social" />
-        <Tabs.Screen name="mail" />
+        <Tabs.Screen name="bank" />
         <Tabs.Screen name="hire" />
         <Tabs.Screen name="jobs" />
+        <Tabs.Screen name="social" />
+        <Tabs.Screen name="mail" />
         <Tabs.Screen name="account" />
       </Tabs>
       <VoiceButton />

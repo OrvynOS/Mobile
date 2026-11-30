@@ -10,6 +10,7 @@ import { api } from "@/api";
 import { TEMPLATES, type AgentTemplate } from "@/agentTemplates";
 import { useSession } from "@/session";
 import { colors, fonts } from "@/theme";
+import { ensure } from "@/permissions";
 import { Button, Card, ErrorText, Field, Notice, Press, Segmented, Toggle, success, t, tap } from "@/ui";
 
 const ROOT = "orvyn.cash";
@@ -198,6 +199,8 @@ export default function CreateScreen() {
 
   async function pickLogo() {
     setError(null);
+    // the system asks for photo access the first time; if it was refused, Settings is offered
+    if (!(await ensure("photos"))) return;
     try {
       const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], allowsEditing: true, aspect: [1, 1], quality: 1 });
       if (res.canceled || !res.assets?.[0]) return;

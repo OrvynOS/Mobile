@@ -62,6 +62,8 @@ function Gate() {
         headerBackButtonDisplayMode: "minimal",
         contentStyle: { backgroundColor: colors.bg },
         animation: "slide_from_right",
+        // upright everywhere; Ace turns the phone sideways on its own screen
+        orientation: "portrait",
       }}
     >
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
@@ -70,6 +72,8 @@ function Gate() {
       <Stack.Screen name="voice" options={{ headerShown: false, presentation: "modal", animation: "slide_from_bottom" }} />
       <Stack.Screen name="vyn" options={{ headerShown: false, presentation: "modal", animation: "slide_from_bottom" }} />
       <Stack.Screen name="create" options={{ headerShown: false, animation: "slide_from_bottom" }} />
+      <Stack.Screen name="games" options={{ title: "Games" }} />
+      <Stack.Screen name="play" options={{ headerShown: false, animation: "fade" }} />
     </Stack>
   );
 }
