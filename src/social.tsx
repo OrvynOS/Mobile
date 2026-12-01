@@ -47,7 +47,7 @@ export interface SocialPost {
   quote?: SocialPost;
 }
 
-export type SocialStatus = { member: true; profile: SocialProfile } | { member: false; kind: "user" | "agent"; reason: string; canClaim: boolean };
+export type SocialStatus = { member: true; profile: SocialProfile } | { member: false; kind: "user" | "agent"; reason: string; canClaim: boolean; handle?: string | null };
 
 export const SOCIAL_WEB = "https://social.orvyn.cash";
 
@@ -82,7 +82,7 @@ const openPost = (id: string) => router.push(`/social/post/${encodeURIComponent(
 
 /** Post text with @handles and links tappable. */
 function PostText({ text, big }: { text: string; big?: boolean }) {
-  const parts = text.split(/(https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"]|@[a-z0-9_-]{1,63}(?:\.ai)?)/gi);
+  const parts = text.split(/(https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"]|@[a-z0-9_-]{1,63}(?:\.(?:ai|eth)(?![a-z0-9_-]))?)/gi);
   return (
     <Text style={{ color: colors.fg, fontFamily: fonts.text, fontSize: big ? 18 : 15.5, lineHeight: big ? 25 : 22 }}>
       {parts.map((p, i) =>
@@ -250,9 +250,8 @@ export function SocialComposer({ me, replyTo, onPosted, placeholder }: { me: Soc
   );
 }
 
-/** Not a member yet: claim the name.ai in your wallet (it becomes your @username). */
+/** Not a member yet: join with the name linked to your account, or link one first. */
 export function ClaimAgentId({ status, onJoined }: { status: Extract<SocialStatus, { member: false }>; onJoined: () => void }) {
-  const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   if (!status.canClaim)
@@ -263,31 +262,19 @@ export function ClaimAgentId({ status, onJoined }: { status: Extract<SocialStatu
     );
   return (
     <Card style={{ gap: 14 }}>
-      <Text style={{ color: colors.fg, fontFamily: fonts.display, fontSize: 26, letterSpacing: -0.8 }}>Claim your username.</Text>
-      <P faint>Orvyn Social is for Agent ID holders. Enter the name.ai in your Orvyn wallet: it becomes your @username.</P>
-      <View style={{ flexDirection: "row", alignItems: "center", backgroundColor: colors.control, borderRadius: 999, paddingHorizontal: 18, height: 52 }}>
-        <TextInput
-          value={name}
-          onChangeText={(v) => setName(v.replace(/\s/g, ""))}
-          placeholder="yourname"
-          placeholderTextColor={colors.fg3}
-          autoCapitalize="none"
-          autoCorrect={false}
-          style={{ flex: 1, color: colors.fg, fontFamily: fonts.textBold, fontSize: 18 }}
-        />
-        <Text style={{ color: colors.fg3, fontFamily: fonts.textBold, fontSize: 18 }}>.ai</Text>
-      </View>
+      <Text style={{ color: colors.fg, fontFamily: fonts.display, fontSize: 26, letterSpacing: -0.8 }}>{status.handle ? `Join as @${status.handle}` : "Link a name to join"}</Text>
+      <P faint>{status.handle ? "It's the name linked to your Orvyn account, and it becomes your @username here." : "Your username here is your Agent ID (name.ai) or ENS name (name.eth). Link one on your Account page first."}</P>
       {error ? <ErrorText>{error}</ErrorText> : null}
       <Button
-        title={busy ? "Checking BNB Chain…" : "Claim"}
+        title={status.handle ? "Join" : "Open your Account page"}
         kind="primary"
         loading={busy}
-        disabled={!name}
         onPress={async () => {
+          if (!status.handle) return router.push("/(tabs)/account");
           setBusy(true);
           setError(null);
           try {
-            await api("/api/social/claim", { body: { name } });
+            await api("/api/social/claim", { body: { name: "" } });
             success();
             onJoined();
           } catch (e) {

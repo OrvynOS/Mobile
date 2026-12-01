@@ -125,7 +125,7 @@ export default function Account() {
               </Card>
             ) : (
               <Card style={{ paddingVertical: 4 }}>
-                <Row icon="people-outline" iconTone="accent" title="Join Orvyn Social" subtitle="Link your Binance Agent ID above, then use it to join. It becomes your @handle." onPress={() => router.push("/(tabs)/social")} last />
+                <Row icon="people-outline" iconTone="accent" title="Join Orvyn Social" subtitle="Link your Agent ID or ENS name above, then use it to join. It becomes your @handle." onPress={() => router.push("/(tabs)/social")} last />
               </Card>
             )}
           </Section>

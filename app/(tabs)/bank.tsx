@@ -1,7 +1,9 @@
-import { Linking, Share, Text, View } from "react-native";
+import { useState } from "react";
+import { Linking, Share, Text } from "react-native";
 import { router } from "expo-router";
 import * as Clipboard from "expo-clipboard";
 import { BankPreview } from "@/BankPreview";
+import { EarnCard } from "@/EarnCard";
 import { APP_URL } from "@/config";
 import { num, short, usd } from "@/format";
 import { colors, fonts } from "@/theme";
@@ -12,9 +14,13 @@ import { useApi } from "@/useApi";
 /** Orvyn Neobank: money on every network, with the card and multi-currency account to come. */
 export default function Bank() {
   const { data: m, error, refreshing, refresh } = useApi<Me>("/api/me");
+  const [earnKey, setEarnKey] = useState(0);
   const b = m?.balances;
   return (
-    <Screen tab refreshing={refreshing} onRefresh={refresh} header={<LargeTitle eyebrow="Orvyn" title="Neobank" right={<IconButton icon="person-outline" onPress={() => router.push("/(tabs)/account")} />} />}>
+    <Screen tab refreshing={refreshing} onRefresh={() => {
+        setEarnKey((k) => k + 1);
+        void refresh();
+      }} header={<LargeTitle eyebrow="Orvyn" title="Neobank" right={<IconButton icon="person-outline" onPress={() => router.push("/(tabs)/account")} />} />}>
       {error && <ErrorText>{error}</ErrorText>}
       <HeroCard label="Dollar balance">
         <Text style={{ color: colors.fg, fontFamily: fonts.display, fontSize: 40, letterSpacing: -1.2 }}>{b?.dollars == null ? "—" : usd(b.dollars)}</Text>
@@ -47,6 +53,11 @@ export default function Bank() {
           </Card>
         </Section>
       ))}
+
+      <Section title="Earn">
+        {/* loaded again with the rest of the page */}
+        <EarnCard key={earnKey} />
+      </Section>
 
       <BankPreview />
       <P faint>Orvyn isn&apos;t a bank. Your balance is digital dollars in a wallet you control, and isn&apos;t covered by deposit insurance. The card, multi-currency account and stocks will be provided by licensed partners, where they&apos;re available. Crypto and stocks can lose value.</P>
