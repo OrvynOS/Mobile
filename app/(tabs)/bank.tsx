@@ -1,14 +1,15 @@
 import { Linking, Share, Text, View } from "react-native";
 import { router } from "expo-router";
 import * as Clipboard from "expo-clipboard";
+import { BankPreview } from "@/BankPreview";
 import { APP_URL } from "@/config";
 import { num, short, usd } from "@/format";
-import { colors, fonts, space } from "@/theme";
+import { colors, fonts } from "@/theme";
 import type { Me } from "@/types";
-import { Badge, Button, Card, ErrorText, HeroCard, IconButton, LargeTitle, LogoMark, P, Row, Screen, Section, Stat, Stats, success } from "@/ui";
+import { Button, Card, ErrorText, HeroCard, IconButton, LargeTitle, P, Row, Screen, Section, Stat, Stats, success } from "@/ui";
 import { useApi } from "@/useApi";
 
-/** Orvyn Neobank: money on every network, with the card and virtual account to come. */
+/** Orvyn Neobank: money on every network, with the card and multi-currency account to come. */
 export default function Bank() {
   const { data: m, error, refreshing, refresh } = useApi<Me>("/api/me");
   const b = m?.balances;
@@ -47,32 +48,8 @@ export default function Bank() {
         </Section>
       ))}
 
-      <Section title="Coming soon">
-        <Card style={{ gap: space(3) }}>
-          <View style={{ height: 170, borderRadius: 18, backgroundColor: "#000", padding: 18, justifyContent: "space-between" }} accessible={false} importantForAccessibility="no-hide-descendants">
-            <LogoMark size={28} color="#fff" node={colors.sky} />
-            <Text style={{ color: "#fff", fontFamily: fonts.mono, fontSize: 16 }}>•••• •••• •••• ••••</Text>
-          </View>
-          <Soon title="Orvyn Card" text="Spend your dollar balance anywhere cards are accepted, with limits you set for yourself and your agents." action="Get a card" />
-        </Card>
-        <Card style={{ gap: space(3) }}>
-          <Soon title="Virtual account" text="Account details of your own, so people and companies can pay you by bank transfer." action="Open an account" />
-        </Card>
-      </Section>
-      <P faint>Orvyn isn&apos;t a bank. Your balance is digital dollars in a wallet you control, and isn&apos;t covered by deposit insurance. The card and virtual account will be provided by licensed partners, where they&apos;re available.</P>
+      <BankPreview />
+      <P faint>Orvyn isn&apos;t a bank. Your balance is digital dollars in a wallet you control, and isn&apos;t covered by deposit insurance. The card, multi-currency account and stocks will be provided by licensed partners, where they&apos;re available. Crypto and stocks can lose value.</P>
     </Screen>
-  );
-}
-
-function Soon({ title, text, action }: { title: string; text: string; action: string }) {
-  return (
-    <>
-      <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-        <Text style={{ color: colors.fg, fontFamily: fonts.display, fontSize: 18 }}>{title}</Text>
-        <Badge label="Coming soon" dot={false} />
-      </View>
-      <P faint>{text}</P>
-      <Button title={action} disabled onPress={() => undefined} />
-    </>
   );
 }
