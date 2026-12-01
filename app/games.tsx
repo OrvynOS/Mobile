@@ -19,6 +19,13 @@ const GAMES = [
     blurb: "Four houses, eight leaders, one Kizuna Burst a game. Duel bots, duel people, or stake on yourself.",
     tip: "Tap a card to play it, tap a unit to attack.",
   },
+  {
+    id: "tcg",
+    name: "Orvyn TCG",
+    kind: "Card game",
+    blurb: "Send agents, drones and protocols to take the Grid. Battle players, duel friends and build your collection.",
+    tip: "Tap a card or a drone, then the node to send it to.",
+  },
 ];
 
 /** Orvyn's own games, played in the app under your Orvyn ID. */

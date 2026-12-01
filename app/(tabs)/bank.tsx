@@ -1,34 +1,31 @@
-import { Share, Text, View } from "react-native";
+import { Linking, Share, Text, View } from "react-native";
 import { router } from "expo-router";
 import * as Clipboard from "expo-clipboard";
+import { APP_URL } from "@/config";
 import { num, short, usd } from "@/format";
 import { colors, fonts, space } from "@/theme";
 import type { Me } from "@/types";
 import { Badge, Button, Card, ErrorText, HeroCard, IconButton, LargeTitle, LogoMark, P, Row, Screen, Section, Stat, Stats, success } from "@/ui";
 import { useApi } from "@/useApi";
 
-/** Orvyn Neobank: today's balance, with the card and virtual account to come. */
+/** Orvyn Neobank: money on every network, with the card and virtual account to come. */
 export default function Bank() {
   const { data: m, error, refreshing, refresh } = useApi<Me>("/api/me");
   const b = m?.balances;
-  // a balance that couldn't be read is never shown as zero
-  const total = b && b.usdt != null && b.usdc != null ? b.usdt + b.usdc : null;
   return (
     <Screen tab refreshing={refreshing} onRefresh={refresh} header={<LargeTitle eyebrow="Orvyn" title="Neobank" right={<IconButton icon="person-outline" onPress={() => router.push("/(tabs)/account")} />} />}>
       {error && <ErrorText>{error}</ErrorText>}
       <HeroCard label="Dollar balance">
-        <Text style={{ color: colors.fg, fontFamily: fonts.display, fontSize: 40, letterSpacing: -1.2 }}>{total == null ? "—" : usd(total)}</Text>
-        <Stats>
-          <Stat label="USDT" value={b?.usdt == null ? "—" : usd(b.usdt)} />
-          <Stat label="USDC" value={b?.usdc == null ? "—" : usd(b.usdc)} />
-          <Stat label="BNB" value={b?.bnb == null ? "—" : num(b.bnb, 4)} />
-        </Stats>
+        <Text style={{ color: colors.fg, fontFamily: fonts.display, fontSize: 40, letterSpacing: -1.2 }}>{b?.dollars == null ? "—" : usd(b.dollars)}</Text>
+        {/* a balance that couldn't be read is never shown as zero */}
+        {!!b?.unread.length && <P faint>{b.dollars == null ? "Couldn't read your balance." : `Not counting ${b.unread.join(" or ")}, which couldn't be read.`} Pull down to try again.</P>}
+        {m && <Button title="Send on the web" icon="open-outline" onPress={() => void Linking.openURL(`${APP_URL}/bank`)} />}
         {m && <Button kind="primary" title="Receive" icon="arrow-down" onPress={() => void Share.share({ message: m.accountId })} />}
         {m && (
           <Row
             icon="copy-outline"
             title={short(m.accountId, 10, 8)}
-            subtitle="USDT, USDC or BNB on BNB Smart Chain (BEP-20) only"
+            subtitle={`Same address on every network. Only: ${(b?.chains ?? []).map((c) => `${c.label} (${c.coins.map((x) => x.symbol).join(", ")})`).join("; ")}`}
             onPress={async () => {
               await Clipboard.setStringAsync(m.accountId);
               success();
@@ -37,6 +34,18 @@ export default function Bank() {
           />
         )}
       </HeroCard>
+
+      {b?.chains.map((c) => (
+        <Section key={c.key} title={c.label}>
+          <Card>
+            <Stats>
+              {c.coins.map((x) => (
+                <Stat key={x.symbol} label={x.symbol} value={x.amount == null ? "—" : x.symbol.startsWith("USD") ? usd(x.amount) : num(x.amount, 5)} />
+              ))}
+            </Stats>
+          </Card>
+        </Section>
+      ))}
 
       <Section title="Coming soon">
         <Card style={{ gap: space(3) }}>

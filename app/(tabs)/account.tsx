@@ -30,7 +30,7 @@ export default function Account() {
   const via = orvynWallet ? (m?.social ? (PROVIDER[m.social.provider] ?? m.social.provider) : m?.email ? "email" : "Orvyn") : "your own wallet";
   const list = agents.data?.agents ?? [];
   const live = list.filter((a) => a.status === "live").length;
-  const stables = m ? (m.balances.usdt ?? 0) + (m.balances.usdc ?? 0) : null;
+  const stables = m?.balances.dollars ?? null;
   const refreshing = me.refreshing || agents.refreshing || credits.refreshing || social.refreshing;
   const refresh = () => {
     void me.refresh();

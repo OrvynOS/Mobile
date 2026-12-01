@@ -136,6 +136,14 @@ export interface Me {
   email: string | null;
   social: { provider: string; username: string | null } | null;
   wallet: { bsc: string };
-  balances: { bnb: number | null; usdt: number | null; usdc: number | null };
+  balances: {
+    bnb: number | null;
+    usdt: number | null;
+    usdc: number | null;
+    /** Stablecoins on every network that could be read; `unread` names the others. */
+    dollars: number | null;
+    unread: string[];
+    chains: { key: string; label: string; coins: { symbol: string; amount: number | null }[] }[];
+  };
   funded: boolean;
 }

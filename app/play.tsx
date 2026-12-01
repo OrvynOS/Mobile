@@ -10,14 +10,14 @@ import { APP_URL } from "@/config";
 import { colors, fonts } from "@/theme";
 
 /**
- * Ace and Kizuna in the app. The games are the web versions in a full-screen web view, opened
+ * Ace, Kizuna and Orvyn TCG in the app. The games are the web versions in a full-screen web view, opened
  * already signed in: the app asks Orvyn for a one-time code, and the page trades it for a pass that
  * only opens the games.
- * Ace turns sideways; Kizuna stays upright. Links that leave Orvyn open in the browser.
+ * Ace turns sideways; the card games stay upright. Links that leave Orvyn open in the browser.
  */
 export default function Play() {
   const { game } = useLocalSearchParams<{ game: string }>();
-  const id = game === "kizuna" ? "kizuna" : "ace";
+  const id = game === "kizuna" || game === "tcg" ? game : "ace";
   const insets = useSafeAreaInsets();
   const [code, setCode] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -73,7 +73,7 @@ export default function Play() {
           ) : (
             <>
               <ActivityIndicator color={colors.accent} />
-              <Text style={styles.loading}>{id === "ace" ? "Loading Ace…" : "Loading Kizuna…"}</Text>
+              <Text style={styles.loading}>{`Loading ${{ ace: "Ace", kizuna: "Kizuna", tcg: "Orvyn TCG" }[id]}…`}</Text>
             </>
           )}
         </View>
