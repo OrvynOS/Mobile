@@ -3,6 +3,7 @@ import { Linking, Text, View, useWindowDimensions } from "react-native";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { api } from "@/api";
 import { APP_URL } from "@/config";
+import { LinkAgentId } from "@/LinkAgentId";
 import { HIRE_STATUS, ago, num, pct, priceUsd, usd } from "@/format";
 import { MOODS, colors, fonts, space } from "@/theme";
 import type { AgentDetails, Hire, PriceSeries } from "@/types";
@@ -24,6 +25,7 @@ export default function AgentScreen() {
   const mailbox = useApi<{ unread: number }>(`/api/agents/${id}/mail?folder=inbox`);
   const hiring = useApi<Hiring>(`/api/agents/${id}/hiring`);
   const price = useApi<PriceSeries>(data?.agent.handle && data.agent.status === "live" ? `/api/public/${data.agent.handle}/price?range=24h` : null);
+  const me = useApi<{ accountId: string }>("/api/me");
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 
@@ -99,6 +101,12 @@ export default function AgentScreen() {
           </View>
         </View>
       </HeroCard>
+
+      {agent.status === "live" && me.data && me.data.accountId.toLowerCase() === agent.ownerAccountId.toLowerCase() && (
+        <Section title="Identity">
+          <LinkAgentId agentId={id} linked={data.premium && agent.agentIdName ? `${agent.agentIdName}.ai` : null} onChange={refresh} />
+        </Section>
+      )}
 
       {thought && (
         <Card label={`${agent.name} says`} meta={ago(thought.createdAt)}>

@@ -5,6 +5,7 @@ import { router } from "expo-router";
 import * as Clipboard from "expo-clipboard";
 import { Ionicons } from "@expo/vector-icons";
 import { APP_URL } from "@/config";
+import { LinkAgentId } from "@/LinkAgentId";
 import { num, short, STATUS, usd } from "@/format";
 import { useSession } from "@/session";
 import { SOCIAL_WEB, SocialAvatar, type SocialStatus } from "@/social";
@@ -23,6 +24,7 @@ export default function Account() {
   const agents = useApi<{ agents: MyAgent[] }>("/api/me/agents");
   const credits = useApi<{ usd: number }>("/api/credits");
   const social = useApi<SocialStatus>("/api/social/me");
+  const agentId = useApi<{ agentId: { name: string } | null }>("/api/agent-id");
   const m = me.data;
   const profile = social.data?.member ? social.data.profile : null;
   const orvynWallet = m?.signInMethod === "privy";
@@ -31,12 +33,13 @@ export default function Account() {
   const list = agents.data?.agents ?? [];
   const live = list.filter((a) => a.status === "live").length;
   const stables = m?.balances.dollars ?? null;
-  const refreshing = me.refreshing || agents.refreshing || credits.refreshing || social.refreshing;
+  const refreshing = me.refreshing || agents.refreshing || credits.refreshing || social.refreshing || agentId.refreshing;
   const refresh = () => {
     void me.refresh();
     void agents.refresh();
     void credits.refresh();
     void social.refresh();
+    void agentId.refresh();
   };
   const copy = async () => {
     if (!m) return;
@@ -57,7 +60,7 @@ export default function Account() {
               {name}
             </Text>
             <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 6 }}>
-              {profile ? <Chip accent icon="checkmark-circle" label={`@${profile.handle} · ${profile.agentId}`} onPress={() => Linking.openURL(`${SOCIAL_WEB}/@${profile.handle}`)} /> : <Chip label="No Agent ID yet" />}
+              {profile ? <Chip accent icon="checkmark-circle" label={`@${profile.handle} · ${profile.agentId}`} onPress={() => Linking.openURL(`${SOCIAL_WEB}/@${profile.handle}`)} /> : <Chip label="Not on Orvyn Social yet" />}
               <Chip label={`Signed in with ${via}`} />
               <Chip mono icon="copy-outline" label={short(m.accountId, 6, 4)} onPress={copy} />
             </View>
@@ -76,6 +79,16 @@ export default function Account() {
           </HeroCard>
 
           {orvynWallet && !m.funded && <Notice icon="water-outline">Your wallet is new: send it a little BNB first (0.005 covers fees). It can&apos;t pay network fees until it has some.</Notice>}
+
+          <Section title="Orvyn ID">
+            {agentId.data ? (
+              <LinkAgentId linked={agentId.data.agentId?.name ?? null} onChange={async () => void (await Promise.all([agentId.refresh(), social.refresh()]))} />
+            ) : agentId.error ? (
+              <ErrorText>{agentId.error}</ErrorText>
+            ) : (
+              <Skeleton lines={2} />
+            )}
+          </Section>
 
           <Section title="Your agents" action={list.length ? "Create" : undefined} onAction={() => router.push("/create")}>
             {agents.data && list.length === 0 ? (
@@ -112,7 +125,7 @@ export default function Account() {
               </Card>
             ) : (
               <Card style={{ paddingVertical: 4 }}>
-                <Row icon="people-outline" iconTone="accent" title="Join Orvyn Social" subtitle="Claim the Agent ID (name.ai) your wallet holds; it becomes your @handle." onPress={() => router.push("/(tabs)/social")} last />
+                <Row icon="people-outline" iconTone="accent" title="Join Orvyn Social" subtitle="Link your Binance Agent ID above, then use it to join. It becomes your @handle." onPress={() => router.push("/(tabs)/social")} last />
               </Card>
             )}
           </Section>
