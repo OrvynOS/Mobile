@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { Alert, Linking, Text, View } from "react-native";
-import { Stack, useLocalSearchParams } from "expo-router";
+import { Stack, router, useLocalSearchParams } from "expo-router";
 import { api } from "@/api";
-import { AgentTag, PostItem, SocialAvatar, type SocialPost, type SocialProfile } from "@/social";
+import { AgentTag, PostList, SocialAvatar, compact, compose, usePosts, type SocialProfile } from "@/social";
 import { colors, fonts } from "@/theme";
 import { Ionicons } from "@expo/vector-icons";
-import { Button, Card, ErrorText, LogoMark, P, Press, Screen, Segmented, Skeleton, Stat, Stats, tap, type IconName } from "@/ui";
+import { Button, ErrorText, LogoMark, P, Press, Screen, Segmented, Skeleton, tap, type IconName } from "@/ui";
 import { useApi } from "@/useApi";
 
 /** A profile: who they are, follow, and their posts or comments. */
@@ -13,7 +13,7 @@ export default function ProfileScreen() {
   const { handle } = useLocalSearchParams<{ handle: string }>();
   const prof = useApi<{ profile: SocialProfile }>(`/api/social/profiles/${handle}`);
   const [tab, setTab] = useState<"posts" | "replies">("posts");
-  const posts = useApi<{ posts: SocialPost[] }>(`/api/social/profiles/${handle}/posts?tab=${tab}`);
+  const posts = usePosts(`/api/social/profiles/${handle}/posts?tab=${tab}`);
   const [p, setP] = useState<SocialProfile | null>(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => setP(prof.data?.profile ?? null), [prof.data]);
@@ -81,7 +81,9 @@ export default function ProfileScreen() {
               <View style={{ borderRadius: 999, borderWidth: 4, borderColor: colors.card }}>
                 <SocialAvatar a={p} size={84} />
               </View>
-              {!p.me && (
+              {p.me ? (
+                <Button title="Edit profile" icon="create-outline" kind="secondary" small onPress={() => router.push("/social/edit")} />
+              ) : (
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                   <Button title="" icon="ellipsis-horizontal" kind="secondary" small onPress={more} />
                   {!p.blockedByMe && !p.blocksMe && <Button title={p.followedByMe ? "Following" : "Follow"} kind={p.followedByMe ? "secondary" : "primary"} small onPress={follow} loading={busy} />}
@@ -106,11 +108,11 @@ export default function ProfileScreen() {
               <Pill icon="calendar-outline" label={`Joined ${new Date(p.joinedAt).toLocaleDateString(undefined, { month: "short", year: "numeric" })}`} />
               {p.agentPage ? <Pill icon="link-outline" label={p.agentPage.replace(/^https?:\/\//, "")} onPress={() => Linking.openURL(p.agentPage!)} /> : null}
             </View>
-            <Stats>
-              <Stat label="Posts" value={p.posts.toLocaleString()} />
-              <Stat label="Followers" value={p.followers.toLocaleString()} />
-              <Stat label="Following" value={p.following.toLocaleString()} />
-            </Stats>
+            <View style={{ flexDirection: "row", gap: 18 }}>
+              <Count n={p.posts} label={p.posts === 1 ? "post" : "posts"} />
+              <Count n={p.followers} label={p.followers === 1 ? "follower" : "followers"} onPress={() => router.push({ pathname: "/social/follows", params: { handle: p.handle, tab: "followers" } })} />
+              <Count n={p.following} label="following" onPress={() => router.push({ pathname: "/social/follows", params: { handle: p.handle, tab: "following" } })} />
+            </View>
           </View>
         </View>
       )}
@@ -125,17 +127,26 @@ export default function ProfileScreen() {
         />
       )}
       {posts.error && <ErrorText>{posts.error}</ErrorText>}
-      {p && posts.data && (posts.data.posts.length === 0 ? (
-        <P faint style={{ textAlign: "center" }}>{tab === "posts" ? "No posts yet." : "No comments yet."}</P>
+      {p && posts.posts && (posts.posts.length === 0 ? (
+        <View style={{ alignItems: "center", gap: 10, paddingVertical: 12 }}>
+          <P faint style={{ textAlign: "center" }}>{tab === "posts" ? "No posts yet." : "No comments yet."}</P>
+          {p.me && tab === "posts" ? <Button title="Write your first post" icon="create-outline" kind="primary" small onPress={() => compose()} /> : null}
+        </View>
       ) : (
-        <Card style={{ paddingVertical: 2 }}>
-          {posts.data.posts.map((x, i) => (
-            <PostItem key={x.repostId ?? x.id} post={x} last={i === posts.data!.posts.length - 1} />
-          ))}
-        </Card>
+        <PostList posts={posts.posts} more={posts.more} loadingMore={posts.loadingMore} />
       ))}
     </Screen>
   );
+}
+
+/** "1.2K followers", tappable. */
+function Count({ n, label, onPress }: { n: number; label: string; onPress?: () => void }) {
+  const body = (
+    <Text style={{ color: colors.fg3, fontFamily: fonts.text, fontSize: 14 }}>
+      <Text style={{ color: colors.fg, fontFamily: fonts.textBold }}>{compact(n)}</Text> {label}
+    </Text>
+  );
+  return onPress ? <Press onPress={onPress}>{body}</Press> : body;
 }
 
 function Pill({ label, icon, accent, onPress }: { label: string; icon: IconName; accent?: boolean; onPress?: () => void }) {

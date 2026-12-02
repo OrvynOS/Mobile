@@ -503,11 +503,14 @@ export function Field(props: TextInputProps & { label: string; hint?: string }) 
 // Data display
 // ---------------------------------------------------------------------------------------------
 
-export function Stat({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: "up" | "down" }) {
+export function Stat({ label, value, sub, tone, logo }: { label: string; value: string; sub?: string; tone?: "up" | "down"; logo?: ReactNode }) {
   const onSky = useContext(OnSky);
   return (
     <View style={[s.stat, onSky && { backgroundColor: "rgba(255,255,255,0.45)" }]}>
-      <Text style={{ fontFamily: fonts.textMedium, fontSize: 12, color: onSky ? colors.onAccent : colors.fg3 }}>{label}</Text>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+        {logo}
+        <Text style={{ fontFamily: fonts.textMedium, fontSize: 12, color: onSky ? colors.onAccent : colors.fg3 }}>{label}</Text>
+      </View>
       <Num size={18} color={tone === "up" ? colors.up : tone === "down" ? colors.down : undefined}>
         {value}
       </Num>

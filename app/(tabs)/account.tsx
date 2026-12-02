@@ -13,6 +13,7 @@ import { colors, fonts, space } from "@/theme";
 import type { Me, MyAgent } from "@/types";
 import { Avatar, Badge, Button, Card, ErrorText, HeroCard, Notice, P, Press, Row, Screen, Section, Skeleton, Stat, Stats, success, type IconName } from "@/ui";
 import { useApi } from "@/useApi";
+import { LogoTile } from "@/PlatformLogo";
 
 const PROVIDER: Record<string, string> = { telegram: "Telegram", twitter: "X", x: "X" };
 const TONE: Record<string, "good" | "warn" | "bad" | "plain"> = { live: "good", awaiting_funds: "warn", launching: "warn", failed: "bad" };
@@ -132,9 +133,9 @@ export default function Account() {
 
           <Section title="Wallet">
             <Card style={{ paddingVertical: 4 }}>
-              <Row icon="logo-bitcoin" title="BNB" right={<Text style={{ color: colors.fg, fontFamily: fonts.mono, fontSize: 14 }}>{m.balances.bnb == null ? "—" : num(m.balances.bnb, 4)}</Text>} />
-              <Row icon="cash-outline" title="USDT" right={<Text style={{ color: colors.fg, fontFamily: fonts.mono, fontSize: 14 }}>{m.balances.usdt == null ? "—" : usd(m.balances.usdt)}</Text>} />
-              <Row icon="cash-outline" title="USDC" right={<Text style={{ color: colors.fg, fontFamily: fonts.mono, fontSize: 14 }}>{m.balances.usdc == null ? "—" : usd(m.balances.usdc)}</Text>} />
+              <Row left={<LogoTile id="bnb" />} title="BNB" right={<Text style={{ color: colors.fg, fontFamily: fonts.mono, fontSize: 14 }}>{m.balances.bnb == null ? "—" : num(m.balances.bnb, 4)}</Text>} />
+              <Row left={<LogoTile id="usdt" />} title="USDT" right={<Text style={{ color: colors.fg, fontFamily: fonts.mono, fontSize: 14 }}>{m.balances.usdt == null ? "—" : usd(m.balances.usdt)}</Text>} />
+              <Row left={<LogoTile id="usdc" />} title="USDC" right={<Text style={{ color: colors.fg, fontFamily: fonts.mono, fontSize: 14 }}>{m.balances.usdc == null ? "—" : usd(m.balances.usdc)}</Text>} />
               <Row icon="key-outline" title="BNB Chain address" subtitle={short(m.accountId, 10, 8)} onPress={copy} />
               <Row icon="open-outline" title="View on BscScan" onPress={() => Linking.openURL(`https://bscscan.com/address/${m.accountId}`)} />
               <Row

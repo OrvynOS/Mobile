@@ -10,8 +10,12 @@ import { colors, fonts } from "@/theme";
 import type { Me } from "@/types";
 import { Button, Card, ErrorText, HeroCard, IconButton, LargeTitle, P, Row, Screen, Section, Stat, Stats, success } from "@/ui";
 import { useApi } from "@/useApi";
+import { PlatformLogo, type LogoId } from "@/PlatformLogo";
 
-/** Orvyn Neobank: money on every network, with the card and multi-currency account to come. */
+const COIN_LOGOS: Record<string, LogoId> = { BNB: "bnb", ETH: "eth", USDT: "usdt", USDC: "usdc" };
+const coinLogo = (symbol: string): LogoId | undefined => COIN_LOGOS[symbol.toUpperCase()];
+
+/** Orvyn Finance: money on every network, with the card and multi-currency account to come. */
 export default function Bank() {
   const { data: m, error, refreshing, refresh } = useApi<Me>("/api/me");
   const [earnKey, setEarnKey] = useState(0);
@@ -20,13 +24,13 @@ export default function Bank() {
     <Screen tab refreshing={refreshing} onRefresh={() => {
         setEarnKey((k) => k + 1);
         void refresh();
-      }} header={<LargeTitle eyebrow="Orvyn" title="Neobank" right={<IconButton icon="person-outline" onPress={() => router.push("/(tabs)/account")} />} />}>
+      }} header={<LargeTitle eyebrow="Orvyn" title="Finance" right={<IconButton icon="person-outline" onPress={() => router.push("/(tabs)/account")} />} />}>
       {error && <ErrorText>{error}</ErrorText>}
       <HeroCard label="Dollar balance">
         <Text style={{ color: colors.fg, fontFamily: fonts.display, fontSize: 40, letterSpacing: -1.2 }}>{b?.dollars == null ? "—" : usd(b.dollars)}</Text>
         {/* a balance that couldn't be read is never shown as zero */}
         {!!b?.unread.length && <P faint>{b.dollars == null ? "Couldn't read your balance." : `Not counting ${b.unread.join(" or ")}, which couldn't be read.`} Pull down to try again.</P>}
-        {m && <Button title="Send on the web" icon="open-outline" onPress={() => void Linking.openURL(`${APP_URL}/bank`)} />}
+        {m && <Button title="Send on the web" icon="open-outline" onPress={() => void Linking.openURL(`${APP_URL}/finance`)} />}
         {m && <Button kind="primary" title="Receive" icon="arrow-down" onPress={() => void Share.share({ message: m.accountId })} />}
         {m && (
           <Row
@@ -47,7 +51,7 @@ export default function Bank() {
           <Card>
             <Stats>
               {c.coins.map((x) => (
-                <Stat key={x.symbol} label={x.symbol} value={x.amount == null ? "—" : x.symbol.startsWith("USD") ? usd(x.amount) : num(x.amount, 5)} />
+                <Stat key={x.symbol} label={x.symbol} logo={coinLogo(x.symbol) ? <PlatformLogo id={coinLogo(x.symbol)!} size={16} /> : undefined} value={x.amount == null ? "—" : x.symbol.startsWith("USD") ? usd(x.amount) : num(x.amount, 5)} />
               ))}
             </Stats>
           </Card>

@@ -43,3 +43,20 @@ export async function api<T>(path: string, init: { method?: string; body?: unkno
   }
   return data as T;
 }
+
+/** POST a local file's bytes as the body (Social images): the server reads the type from the bytes. */
+export async function uploadFile<T>(path: string, fileUri: string, mime: string): Promise<T> {
+  let res: Response;
+  try {
+    const blob = await (await fetch(fileUri)).blob();
+    res = await fetch(`${API_URL}${path}`, { method: "POST", headers: { accept: "application/json", "content-type": mime, ...(token ? { authorization: `Bearer ${token}` } : {}) }, body: blob });
+  } catch {
+    throw new ApiError(0, "Can't reach Orvyn. Check your connection and try again.");
+  }
+  const data = (await res.json().catch(() => null)) as (T & { error?: string }) | null;
+  if (!res.ok) {
+    if (res.status === 401 && token) onUnauthorized?.();
+    throw new ApiError(res.status, data?.error ?? `Upload failed (${res.status})`);
+  }
+  return data as T;
+}

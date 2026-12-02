@@ -6,6 +6,7 @@ import { num } from "@/format";
 import type { AgentDetails } from "@/types";
 import { Button, Card, ErrorText, Row, Screen, Section, Skeleton, Toggle, success, t, type IconName } from "@/ui";
 import { useApi } from "@/useApi";
+import { CapabilityTile } from "@/PlatformLogo";
 
 const GROUPS: { start: "acts" | "asks" | "on"; title: string; text: string; icon: IconName }[] = [
   { start: "acts", title: "Acts in Copilot", text: "Trades, pays, hires, posts and publishes, only in Copilot sessions and inside its limits.", icon: "flash" },
@@ -79,8 +80,7 @@ export default function Capabilities() {
               {mine.map((c, i) => (
                 <Row
                   key={c.id}
-                  icon={g.icon}
-                  iconTone={c.enabled ? "accent" : "plain"}
+                  left={<CapabilityTile id={c.id} on={c.enabled} />}
                   title={c.name}
                   subtitle={c.budgetBnb > 0 || (c.enabled && c.feeSharePct > 0) ? `${c.enabled ? `${c.feeSharePct}% of income · ` : ""}${num(c.budgetBnb, 4)} BNB budget` : c.summary}
                   onPress={() => router.push(`/agent/${id}/capability/${c.id}`)}

@@ -73,6 +73,7 @@ function Gate() {
       <Stack.Screen name="vyn" options={{ headerShown: false, presentation: "modal", animation: "slide_from_bottom" }} />
       <Stack.Screen name="create" options={{ headerShown: false, animation: "slide_from_bottom" }} />
       <Stack.Screen name="games" options={{ title: "Games" }} />
+      <Stack.Screen name="social/compose" options={{ presentation: "modal", animation: "slide_from_bottom" }} />
       <Stack.Screen name="play" options={{ headerShown: false, animation: "fade" }} />
     </Stack>
   );

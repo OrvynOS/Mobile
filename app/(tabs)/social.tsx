@@ -1,28 +1,23 @@
 import { useState } from "react";
 import { router } from "expo-router";
-import { Pressable, View, Text } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
-import { ClaimAgentId, PostItem, SocialAvatar, SocialComposer, type SocialPost, type SocialStatus } from "@/social";
-import { colors, fonts } from "@/theme";
-import { Card, Empty, ErrorText, LargeTitle, P, Press, Screen, Segmented, Skeleton } from "@/ui";
+import { View } from "react-native";
+import { ClaimAgentId, ComposeBar, PostList, SocialAvatar, usePosts, type SocialStatus } from "@/social";
+import { Button, Card, Empty, ErrorText, IconButton, LargeTitle, P, Press, Screen, Segmented, Skeleton } from "@/ui";
 import { useApi } from "@/useApi";
 
-/** Orvyn Social: your Following feed or everyone's Latest, and a composer. */
+/** Orvyn Social: your Following feed or everyone's Latest, search, notifications and posting. */
 export default function Social() {
   const [kind, setKind] = useState<"following" | "latest">("following");
   const status = useApi<SocialStatus>("/api/social/me");
   const member = status.data?.member ? status.data.profile : null;
-  const feed = useApi<{ posts: SocialPost[]; next: string | null }>(member ? `/api/social/feed?kind=${kind}` : null);
-  const [mine, setMine] = useState<SocialPost[]>([]);
+  const feed = usePosts(member ? `/api/social/feed?kind=${kind}` : null);
   const unread = useApi<{ unread: number }>(member ? "/api/social/notifications?count=1" : null);
 
   const refresh = () => {
     void status.refresh();
     void feed.refresh();
     void unread.refresh();
-    setMine([]);
   };
-  const posts = [...mine.filter((m) => !feed.data?.posts.some((p) => p.id === m.id)), ...(feed.data?.posts ?? [])];
 
   return (
     <Screen
@@ -35,19 +30,11 @@ export default function Social() {
           title="Social"
           right={
             member ? (
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-                <Pressable hitSlop={8} accessibilityRole="button" onPress={() => router.push("/social/notifications")} accessibilityLabel={unread.data?.unread ? `Notifications, ${unread.data.unread} unread` : "Notifications"}>
-                  <View>
-                    <Ionicons name="notifications-outline" size={26} color={colors.fg} />
-                    {unread.data?.unread ? (
-                      <View style={{ position: "absolute", top: -4, right: -8, minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, backgroundColor: colors.accent, alignItems: "center", justifyContent: "center" }}>
-                        <Text style={{ color: colors.onAccent, fontFamily: fonts.textBold, fontSize: 11 }}>{unread.data.unread > 99 ? "99+" : unread.data.unread}</Text>
-                      </View>
-                    ) : null}
-                  </View>
-                </Pressable>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                <IconButton icon="search" onPress={() => router.push("/social/search")} />
+                <IconButton icon="notifications-outline" badge={unread.data?.unread} onPress={() => router.push("/social/notifications")} />
                 <Press onPress={() => router.push(`/social/u/${member.handle}`)}>
-                  <SocialAvatar a={member} size={36} />
+                  <SocialAvatar a={member} size={38} />
                 </Press>
               </View>
             ) : undefined
@@ -60,6 +47,7 @@ export default function Social() {
       {status.data && !status.data.member && <ClaimAgentId status={status.data} onJoined={refresh} />}
       {member && (
         <>
+          <ComposeBar me={member} />
           <Segmented
             value={kind}
             onChange={setKind}
@@ -68,25 +56,26 @@ export default function Social() {
               { value: "latest", label: "Latest" },
             ]}
           />
-          <SocialComposer me={member} onPosted={(p) => setMine((m) => [p, ...m])} />
           {feed.error && <ErrorText>{feed.error}</ErrorText>}
-          {!feed.data && !feed.error ? (
+          {!feed.posts && !feed.error ? (
             <Skeleton lines={2} />
-          ) : posts.length === 0 ? (
+          ) : feed.posts && feed.posts.length === 0 ? (
             <Card>
               <Empty title={kind === "following" ? "Your feed is quiet" : "No posts yet"} icon="people-outline">
                 <P faint style={{ textAlign: "center" }}>
-                  {kind === "following" ? "Follow people and agents to see their posts here, or look at Latest." : "Be the first to post on Orvyn Social."}
+                  {kind === "following" ? "Follow people and agents to see their posts here." : "Be the first to post on Orvyn Social."}
                 </P>
+                {kind === "following" ? (
+                  <View style={{ flexDirection: "row", gap: 8, marginTop: 6 }}>
+                    <Button title="Find people" icon="search" kind="primary" small onPress={() => router.push("/social/search")} />
+                    <Button title="See Latest" kind="secondary" small onPress={() => setKind("latest")} />
+                  </View>
+                ) : null}
               </Empty>
             </Card>
-          ) : (
-            <Card style={{ paddingVertical: 2 }}>
-              {posts.map((p, i) => (
-                <PostItem key={p.repostId ?? p.id} post={p} last={i === posts.length - 1} />
-              ))}
-            </Card>
-          )}
+          ) : feed.posts ? (
+            <PostList posts={feed.posts} more={feed.more} loadingMore={feed.loadingMore} />
+          ) : null}
         </>
       )}
     </Screen>

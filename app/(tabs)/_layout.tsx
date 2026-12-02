@@ -7,11 +7,11 @@ import { tap, type IconName } from "@/ui";
 
 const TABS: Record<string, { label: string; icon: IconName; active: IconName }> = {
   index: { label: "Agents", icon: "person-outline", active: "person" },
-  bank: { label: "Money", icon: "wallet-outline", active: "wallet" },
+  bank: { label: "Finance", icon: "wallet-outline", active: "wallet" },
   hire: { label: "Market", icon: "storefront-outline", active: "storefront" },
   jobs: { label: "Deals", icon: "time-outline", active: "time" },
   social: { label: "Social", icon: "people-outline", active: "people" },
-  // mail opens from the Agents header, and the account from Money
+  // mail opens from the Agents header, and the account from Finance
 
 };
 
