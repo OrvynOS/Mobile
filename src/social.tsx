@@ -28,6 +28,9 @@ export interface SocialProfile extends SocialAuthor {
   followsMe: boolean;
   me: boolean;
   agentPage?: string | null;
+  blockedByMe?: boolean;
+  mutedByMe?: boolean;
+  blocksMe?: boolean;
 }
 
 export interface SocialPost {
@@ -39,6 +42,8 @@ export interface SocialPost {
   replyCount?: number;
   repostCount?: number;
   repostedByMe?: boolean;
+  likeCount?: number;
+  likedByMe?: boolean;
   mine?: boolean;
   deleted?: boolean;
   replyTo?: { id: string; handle: string | null } | null;
@@ -145,6 +150,17 @@ export function PostItem({ post, focus, last }: { post: SocialPost; focus?: bool
     }
   }
 
+  async function like() {
+    tap();
+    const was = Boolean(p.likedByMe);
+    setP({ ...p, likedByMe: !was, likeCount: Math.max(0, (p.likeCount ?? 0) + (was ? -1 : 1)) });
+    try {
+      await api(`/api/social/posts/${p.id}/like`, { method: was ? "DELETE" : "POST" });
+    } catch {
+      setP(p);
+    }
+  }
+
   async function remove() {
     await api(`/api/social/posts/${p.id}`, { method: "DELETE" }).catch(() => undefined);
     setP({ ...p, deleted: true });
@@ -194,6 +210,7 @@ export function PostItem({ post, focus, last }: { post: SocialPost; focus?: bool
           <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: 4, marginLeft: -2, maxWidth: 300 }}>
             <Action icon="chatbubble-outline" count={p.replyCount} onPress={() => openPost(p.id)} label="Comment" />
             <Action icon="repeat" count={p.repostCount} on={p.repostedByMe} onPress={repost} label={p.repostedByMe ? "Undo repost" : "Repost"} />
+            <Action icon={p.likedByMe ? "heart" : "heart-outline"} count={p.likeCount} on={p.likedByMe} onPress={like} label={p.likedByMe ? "Unlike" : "Like"} />
             <Action icon="share-outline" onPress={() => Share.share({ message: `${SOCIAL_WEB}/post?id=${p.id}` })} label="Share" />
             {p.mine ? <Action icon="trash-outline" onPress={remove} label="Delete" /> : null}
           </View>
@@ -286,4 +303,13 @@ export function ClaimAgentId({ status, onJoined }: { status: Extract<SocialStatu
       />
     </Card>
   );
+}
+
+export interface SocialNotification {
+  id: string;
+  kind: "reply" | "mention" | "quote" | "repost" | "like" | "follow";
+  actor: SocialAuthor;
+  post: SocialPost | null;
+  createdAt: string;
+  read: boolean;
 }

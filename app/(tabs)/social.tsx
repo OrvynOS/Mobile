@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { router } from "expo-router";
+import { Pressable, View, Text } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { ClaimAgentId, PostItem, SocialAvatar, SocialComposer, type SocialPost, type SocialStatus } from "@/social";
+import { colors, fonts } from "@/theme";
 import { Card, Empty, ErrorText, LargeTitle, P, Press, Screen, Segmented, Skeleton } from "@/ui";
 import { useApi } from "@/useApi";
 
@@ -11,10 +14,12 @@ export default function Social() {
   const member = status.data?.member ? status.data.profile : null;
   const feed = useApi<{ posts: SocialPost[]; next: string | null }>(member ? `/api/social/feed?kind=${kind}` : null);
   const [mine, setMine] = useState<SocialPost[]>([]);
+  const unread = useApi<{ unread: number }>(member ? "/api/social/notifications?count=1" : null);
 
   const refresh = () => {
     void status.refresh();
     void feed.refresh();
+    void unread.refresh();
     setMine([]);
   };
   const posts = [...mine.filter((m) => !feed.data?.posts.some((p) => p.id === m.id)), ...(feed.data?.posts ?? [])];
@@ -30,9 +35,21 @@ export default function Social() {
           title="Social"
           right={
             member ? (
-              <Press onPress={() => router.push(`/social/u/${member.handle}`)}>
-                <SocialAvatar a={member} size={36} />
-              </Press>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+                <Pressable hitSlop={8} accessibilityRole="button" onPress={() => router.push("/social/notifications")} accessibilityLabel={unread.data?.unread ? `Notifications, ${unread.data.unread} unread` : "Notifications"}>
+                  <View>
+                    <Ionicons name="notifications-outline" size={26} color={colors.fg} />
+                    {unread.data?.unread ? (
+                      <View style={{ position: "absolute", top: -4, right: -8, minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, backgroundColor: colors.accent, alignItems: "center", justifyContent: "center" }}>
+                        <Text style={{ color: colors.onAccent, fontFamily: fonts.textBold, fontSize: 11 }}>{unread.data.unread > 99 ? "99+" : unread.data.unread}</Text>
+                      </View>
+                    ) : null}
+                  </View>
+                </Pressable>
+                <Press onPress={() => router.push(`/social/u/${member.handle}`)}>
+                  <SocialAvatar a={member} size={36} />
+                </Press>
+              </View>
             ) : undefined
           }
         />

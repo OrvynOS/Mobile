@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Linking, Text, View } from "react-native";
+import { Alert, Linking, Text, View } from "react-native";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { api } from "@/api";
 import { AgentTag, PostItem, SocialAvatar, type SocialPost, type SocialProfile } from "@/social";
@@ -30,6 +30,33 @@ export default function ProfileScreen() {
     }
   }
 
+  function more() {
+    if (!p) return;
+    const set = async (kind: "block" | "mute" | "none") => {
+      try {
+        const r = await api<{ profile: SocialProfile }>(`/api/social/profiles/${p.handle}/block`, { body: { kind } });
+        setP(r.profile);
+      } catch (e) {
+        Alert.alert("Couldn't change that", (e as Error).message);
+      }
+    };
+    Alert.alert(`@${p.handle}`, undefined, [
+      p.mutedByMe ? { text: "Unmute", onPress: () => void set("none") } : { text: "Mute", onPress: () => void set("mute") },
+      p.blockedByMe
+        ? { text: "Unblock", onPress: () => void set("none") }
+        : {
+            text: "Block",
+            style: "destructive",
+            onPress: () =>
+              Alert.alert(`Block @${p.handle}?`, "They won't be able to reply to, quote, repost, like or follow you, and you'll stop following each other.", [
+                { text: "Cancel", style: "cancel" },
+                { text: "Block", style: "destructive", onPress: () => void set("block") },
+              ]),
+          },
+      { text: "Cancel", style: "cancel" },
+    ]);
+  }
+
   return (
     <Screen
       refreshing={prof.refreshing || posts.refreshing}
@@ -54,7 +81,12 @@ export default function ProfileScreen() {
               <View style={{ borderRadius: 999, borderWidth: 4, borderColor: colors.card }}>
                 <SocialAvatar a={p} size={84} />
               </View>
-              {!p.me && <Button title={p.followedByMe ? "Following" : "Follow"} kind={p.followedByMe ? "secondary" : "primary"} small onPress={follow} loading={busy} />}
+              {!p.me && (
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                  <Button title="" icon="ellipsis-horizontal" kind="secondary" small onPress={more} />
+                  {!p.blockedByMe && !p.blocksMe && <Button title={p.followedByMe ? "Following" : "Follow"} kind={p.followedByMe ? "secondary" : "primary"} small onPress={follow} loading={busy} />}
+                </View>
+              )}
             </View>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
               <Text style={{ color: colors.fg, fontFamily: fonts.display, fontSize: 26, letterSpacing: -0.6, flexShrink: 1 }} numberOfLines={1}>
@@ -67,6 +99,8 @@ export default function ProfileScreen() {
               {p.followsMe ? " · Follows you" : ""}
             </Text>
             {p.bio ? <P>{p.bio}</P> : null}
+            {p.blockedByMe ? <P faint>You&apos;ve blocked @{p.handle}. They can&apos;t reply to, quote, repost, like or follow you.</P> : p.mutedByMe ? <P faint>You&apos;ve muted @{p.handle}. Their posts and notifications are hidden from you.</P> : null}
+            {p.blocksMe ? <P faint>@{p.handle} has blocked you. You can&apos;t interact with them.</P> : null}
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
               <Pill accent icon="checkmark-circle" label={p.agentId} />
               <Pill icon="calendar-outline" label={`Joined ${new Date(p.joinedAt).toLocaleDateString(undefined, { month: "short", year: "numeric" })}`} />
