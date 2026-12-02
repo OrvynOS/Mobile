@@ -19,7 +19,7 @@ interface Settings {
 export default function MailSettingsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data, error, refresh } = useApi<Settings>(`/api/agents/${id}/mail/settings`);
-  const plugin = useApi<{ installed: boolean; enabled: boolean }>(`/api/agents/${id}/plugins/mail`);
+  const replies = useApi<{ enabled: boolean }>(`/api/agents/${id}/capabilities/mail`);
   const [name, setName] = useState("");
   const [blocked, setBlocked] = useState("");
   const [note, setNote] = useState<string | null>(null);
@@ -52,10 +52,8 @@ export default function MailSettingsScreen() {
       </Screen>
     );
   }
-  const replyState: { label: string; tone: "good" | "warn" | "plain"; icon: IconName } = plugin.data?.installed
-    ? plugin.data.enabled
-      ? { label: "On", tone: "good", icon: "sparkles" }
-      : { label: "Paused", tone: "warn", icon: "pause" }
+  const replyState: { label: string; tone: "good" | "warn" | "plain"; icon: IconName } = replies.data?.enabled
+    ? { label: "On", tone: "good", icon: "sparkles" }
     : { label: "Off", tone: "plain", icon: "sparkles-outline" };
 
   return (
@@ -82,9 +80,9 @@ export default function MailSettingsScreen() {
             icon={replyState.icon}
             iconTone="violet"
             title="The agent answers email"
-            subtitle={plugin.data?.installed ? "Who it may email, limits, instructions, signature" : "Let it reply on its own, within limits you set"}
+            subtitle={replies.data?.enabled ? "Who it may email, limits, instructions, signature" : "Let it reply on its own, within limits you set"}
             right={<Badge label={replyState.label} tone={replyState.tone} />}
-            onPress={() => router.push(`/agent/${id}/plugin/mail`)}
+            onPress={() => router.push(`/agent/${id}/capability/mail`)}
             last
           />
         </Card>

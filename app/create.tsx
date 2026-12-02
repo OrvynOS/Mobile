@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View, type ScrollViewInstance } from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -7,6 +7,7 @@ import * as SecureStore from "expo-secure-store";
 import * as ImagePicker from "expo-image-picker";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import { api } from "@/api";
+import { CAPABILITIES_INTRO, incomeShare, isOn, setChoice, summary, type Capability, type Choice } from "@/abilities";
 import { TEMPLATES, type AgentTemplate } from "@/agentTemplates";
 import { useSession } from "@/session";
 import { colors, fonts } from "@/theme";
@@ -40,18 +41,6 @@ interface Tax {
 }
 const DEFAULT_TAX: Tax = { feeRate: 1, recipientRate: 100, burnRate: 0, divideRate: 0, liquidityRate: 0, minSharing: 100_000 };
 
-interface Selection {
-  id: string;
-  config: Record<string, unknown>;
-}
-interface Plugin {
-  id: string;
-  name: string;
-  category: "capability" | "data" | "knowledge";
-  summary: string;
-  defaults: Record<string, unknown>;
-  thirdParty: unknown;
-}
 interface AiChoice {
   provider: string;
   model: string;
@@ -86,7 +75,8 @@ interface Draft {
   persona: string;
   strategy: string;
   billingMode: "manual" | "autopay";
-  plugins: Selection[];
+  /** Changes to what every new agent starts with. */
+  choices: Choice[];
 }
 const EMPTY: Draft = {
   template: null,
@@ -101,7 +91,7 @@ const EMPTY: Draft = {
   persona: "",
   strategy: "",
   billingMode: "manual",
-  plugins: [],
+  choices: [],
 };
 
 function taxError(tax: Tax) {
@@ -120,7 +110,7 @@ export default function CreateScreen() {
   const [step, setStep] = useState<StepId>("start");
   const [restored, setRestored] = useState(false);
   const [ai, setAi] = useState<AiChoice | null>(null);
-  const [catalog, setCatalog] = useState<Plugin[]>([]);
+  const [catalog, setCatalog] = useState<Capability[]>([]);
   const [handleStatus, setHandleStatus] = useState<{ available: boolean; reason: string | null } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
@@ -144,8 +134,8 @@ export default function CreateScreen() {
       } catch {}
       loaded.current = true;
     })();
-    api<Plugin[]>("/api/bliss")
-      .then((all) => setCatalog(Array.isArray(all) ? all.filter((p) => !p.thirdParty) : []))
+    api<Capability[]>("/api/capabilities")
+      .then((all) => setCatalog(Array.isArray(all) ? all : []))
       .catch(() => undefined);
   }, []);
 
@@ -166,11 +156,7 @@ export default function CreateScreen() {
 
   function applyTemplate(tpl: AgentTemplate) {
     tap();
-    const plugins = tpl.plugins.flatMap((pid) => {
-      const p = catalog.find((c) => c.id === pid);
-      return p ? [{ id: p.id, config: { ...p.defaults } }] : [];
-    });
-    setD((x) => ({ ...x, template: tpl.id, persona: tpl.persona, strategy: tpl.strategy, plugins, launchpad: tpl.launchpad }));
+    setD((x) => ({ ...x, template: tpl.id, persona: tpl.persona, strategy: tpl.strategy, choices: [], launchpad: tpl.launchpad }));
     go("identity");
   }
 
@@ -221,7 +207,7 @@ export default function CreateScreen() {
     }
   }
 
-  const feeShare = d.plugins.reduce((sum, p) => sum + (typeof p.config.feeSharePct === "number" ? p.config.feeSharePct : 0), 0);
+  const feeShare = incomeShare(catalog, d.choices);
 
   const problem = (id: StepId): string | null => {
     switch (id) {
@@ -239,7 +225,7 @@ export default function CreateScreen() {
       case "behaviour":
         return null;
       case "capabilities":
-        return feeShare > 100 ? "Plugins can share at most 100% of fee income." : null;
+        return feeShare > 100 ? "Capabilities can set aside at most 100% of income. Turn one off." : null;
       case "review":
         return STEPS.slice(0, -1).map((s) => problem(s.id)).find(Boolean) ?? null;
     }
@@ -275,7 +261,7 @@ export default function CreateScreen() {
           rateLimitPerMinute: 60,
           billingMode: d.billingMode,
           handle: d.handle || undefined,
-          plugins: d.plugins,
+          capabilities: d.choices,
           minHoldingTokens: 1,
           chatMessagesPerHour: 20,
           tax: d.launchpad === "none" ? null : d.tax,
@@ -292,7 +278,6 @@ export default function CreateScreen() {
     }
   }
 
-  const pluginNames = useMemo(() => d.plugins.map((p) => catalog.find((c) => c.id === p.id)?.name ?? p.id), [d.plugins, catalog]);
   const launchCost = d.launchpad === "none" ? "Nothing" : d.launchpad === "flap" ? "About 0.02 BNB" : "About 0.03 BNB";
   const meta = STEPS[index];
 
@@ -470,34 +455,26 @@ export default function CreateScreen() {
 
         {step === "capabilities" && (
           <>
-            {template && template.id !== "blank" && d.plugins.length > 0 && (
-              <Text style={t.hint}>
-                The {template.title} template turned on {d.plugins.length} plugin{d.plugins.length > 1 ? "s" : ""}. Change them any time from the agent&apos;s page.
-              </Text>
-            )}
-            {(["capability", "data", "knowledge"] as const).map((cat) => {
-              const list = catalog.filter((p) => p.category === cat);
-              if (!list.length) return null;
-              return (
-                <Card key={cat} label={cat === "capability" ? "What it can do" : cat === "data" ? "Market data" : "Knowledge"} style={{ gap: 0 }}>
-                  {list.map((p, i) => {
-                    const on = d.plugins.some((x) => x.id === p.id);
-                    return (
-                      <View key={p.id} style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderTopColor: colors.line }}>
-                        <View style={{ flex: 1 }}>
-                          <Text style={{ fontFamily: fonts.textSemi, color: colors.fg, fontSize: 14 }}>{p.name}</Text>
-                          <Text style={t.hint} numberOfLines={2}>
-                            {p.summary}
-                          </Text>
-                        </View>
-                        <Toggle value={on} onChange={(v) => set("plugins", v ? [...d.plugins, { id: p.id, config: { ...p.defaults } }] : d.plugins.filter((x) => x.id !== p.id))} />
+            <Text style={t.hint}>{CAPABILITIES_INTRO}</Text>
+            {catalog.some((c) => c.start === "acts") && (
+              <Card label="Acts in Copilot" style={{ gap: 0 }}>
+                {catalog
+                  .filter((c) => c.start === "acts")
+                  .map((c, i) => (
+                    <View key={c.id} style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderTopColor: colors.line }}>
+                      <View style={{ flex: 1 }}>
+                        <Text style={{ fontFamily: fonts.textSemi, color: colors.fg, fontSize: 14 }}>{c.name}</Text>
+                        <Text style={t.hint} numberOfLines={2}>
+                          {c.summary}
+                        </Text>
                       </View>
-                    );
-                  })}
-                </Card>
-              );
-            })}
-            {catalog.length === 0 && <Text style={t.hint}>Loading capabilities…</Text>}
+                      <Toggle value={isOn(c, d.choices)} onChange={(v) => set("choices", setChoice(d.choices, c.id, v))} />
+                    </View>
+                  ))}
+              </Card>
+            )}
+            {catalog.some((c) => c.start === "on") && <Text style={t.hint}>It can also look things up with {catalog.filter((c) => c.start === "on").length} more: market data, guides and knowledge.</Text>}
+            {catalog.length === 0 && <Text style={t.hint}>Loading capabilities… You can still continue: your agent gets its default limits.</Text>}
           </>
         )}
 
@@ -511,7 +488,7 @@ export default function CreateScreen() {
                   ["token", "Token", d.launchpad === "none" ? "No token yet" : `${d.launchpad === "flap" ? "Flap" : "four.meme"} · ${d.tax.feeRate}% tax`],
                   ["brain", "Brain", ai ? `${ai.provider === "orvyn" ? "Orvyn AI" : ai.provider} · ${ai.model.split("/").pop()}` : "Not chosen"],
                   ["behaviour", "Hosting", d.billingMode === "autopay" ? "The agent pays itself" : "You pay monthly · from $20, before it starts"],
-                  ["capabilities", "Capabilities", pluginNames.length ? pluginNames.join(", ") : "Chat and market data"],
+                  ["capabilities", "Capabilities", summary(catalog, d.choices)],
                 ] as const
               ).map(([to, k, v], i) => (
                 <Pressable key={k} onPress={() => go(to)} style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 12, borderTopWidth: i ? 1 : 0, borderTopColor: colors.line }}>

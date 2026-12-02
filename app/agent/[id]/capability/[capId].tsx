@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { Alert, Text, View } from "react-native";
-import { Stack, router, useLocalSearchParams } from "expo-router";
+import { Text, View } from "react-native";
+import { Stack, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { api } from "@/api";
 import { colors, fonts } from "@/theme";
@@ -15,13 +15,12 @@ type SettingField =
   | { key: string; label: string; help?: string; type: "list"; default: string[]; maxItems: number }
   | { key: string; label: string; help?: string; type: "select"; default: string; options: { value: string; label: string }[] };
 
-interface PluginForm {
+interface CapabilityForm {
   id: string;
   name: string;
   summary: string;
   description: string;
   fields: SettingField[];
-  installed: boolean;
   enabled: boolean;
   config: Record<string, Value>;
 }
@@ -32,13 +31,10 @@ const HEROES: Record<string, { icon: React.ComponentProps<typeof Ionicons>["name
   hire: { icon: "storefront", title: "Get paid for your agent's work" },
 };
 
-/**
- * One plugin's settings, rendered from the plugin's own form spec (the same one the web uses).
- * Used for email auto-replies (Orvyn Mail) and the marketplace listing (Hire me).
- */
-export default function PluginSettings() {
-  const { id, pluginId } = useLocalSearchParams<{ id: string; pluginId: string }>();
-  const { data, error, refresh } = useApi<PluginForm>(`/api/agents/${id}/plugins/${pluginId}`);
+/** One capability's settings, from its own form (the same one the web uses). */
+export default function CapabilitySettings() {
+  const { id, capId } = useLocalSearchParams<{ id: string; capId: string }>();
+  const { data, error, refresh } = useApi<CapabilityForm>(`/api/agents/${id}/capabilities/${capId}`);
   const [values, setValues] = useState<Record<string, Value>>({});
   const [busy, setBusy] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -81,18 +77,18 @@ export default function PluginSettings() {
   if (!data) {
     return (
       <Screen>
-        <Stack.Screen options={{ title: TITLES[pluginId] ?? "Plugin" }} />
+        <Stack.Screen options={{ title: TITLES[capId] ?? "Capability" }} />
         {error ? <ErrorText>{error}</ErrorText> : <Skeleton lines={3} />}
       </Screen>
     );
   }
-  const hero = HEROES[pluginId];
+  const hero = HEROES[capId];
   const set = (key: string, v: Value) => setValues((s) => ({ ...s, [key]: v }));
   const toggles = data.fields.filter((f) => f.type === "boolean");
 
   return (
     <Screen>
-      <Stack.Screen options={{ title: TITLES[pluginId] ?? data.name }} />
+      <Stack.Screen options={{ title: TITLES[capId] ?? data.name }} />
 
       <HeroCard>
         {hero && (
@@ -104,19 +100,17 @@ export default function PluginSettings() {
         <P>{data.description}</P>
       </HeroCard>
 
-      {data.installed && (
-        <Card style={{ paddingVertical: 4 }}>
-          <ToggleRow
-            icon="power"
-            title={data.enabled ? "On" : "Off"}
-            subtitle={pluginId === "hire" ? (data.enabled ? "Listed on the marketplace" : "Hidden from the marketplace") : data.name}
-            value={data.enabled}
-            disabled={busy}
-            onChange={(v) => void run(() => api(`/api/agents/${id}/plugins/${pluginId}`, { method: "PATCH", body: { enabled: v } }))}
-            last
-          />
-        </Card>
-      )}
+      <Card style={{ paddingVertical: 4 }}>
+        <ToggleRow
+          icon="power"
+          title={data.enabled ? "On" : "Off"}
+          subtitle={capId === "hire" ? (data.enabled ? "Listed on the marketplace" : "Hidden from the marketplace") : data.name}
+          value={data.enabled}
+          disabled={busy}
+          onChange={(v) => void run(() => api(`/api/agents/${id}/capabilities/${capId}`, { method: "PATCH", body: v ? { enabled: true, config: toConfig() } : { enabled: false } }))}
+          last
+        />
+      </Card>
 
       {toggles.length > 0 && (
         <Card style={{ paddingVertical: 4 }}>
@@ -148,6 +142,7 @@ export default function PluginSettings() {
           ) : null,
         )}
 
+      {data.fields.some((f) => f.type === "text" || f.type === "number" || f.type === "list") && (
       <Section title="Details">
         <Card style={{ gap: 16 }}>
           {data.fields
@@ -171,33 +166,12 @@ export default function PluginSettings() {
             })}
         </Card>
       </Section>
+      )}
 
       {saveError && <ErrorText>{saveError}</ErrorText>}
       {saved && !saveError && <Text style={[t.hint, { color: colors.accent, textAlign: "center" }]}>Saved</Text>}
-      {data.installed ? (
-        <Button kind="primary" title="Save changes" icon="checkmark" loading={busy} onPress={() => void run(() => api(`/api/agents/${id}/plugins/${pluginId}`, { method: "PATCH", body: { config: toConfig() } }))} />
-      ) : (
-        <Button
-          kind="primary"
-          title={pluginId === "hire" ? "List on the marketplace" : "Turn on"}
-          icon={pluginId === "hire" ? "storefront" : "power"}
-          loading={busy}
-          onPress={() => void run(() => api(`/api/agents/${id}/plugins`, { body: { pluginId, config: toConfig() } }))}
-        />
-      )}
-
-      {data.installed && (
-        <Button
-          kind="danger"
-          title={pluginId === "hire" ? "Remove from the marketplace" : "Remove"}
-          icon="trash-outline"
-          onPress={() =>
-            Alert.alert(`Remove ${data.name}?`, "You can add it again later.", [
-              { text: "Cancel", style: "cancel" },
-              { text: "Remove", style: "destructive", onPress: () => void run(() => api(`/api/agents/${id}/plugins/${pluginId}`, { method: "DELETE" })).then((ok) => ok && router.back()) },
-            ])
-          }
-        />
+      {data.fields.length > 0 && (
+        <Button kind="primary" title="Save changes" icon="checkmark" loading={busy} onPress={() => void run(() => api(`/api/agents/${id}/capabilities/${capId}`, { method: "PATCH", body: { config: toConfig() } }))} />
       )}
     </Screen>
   );

@@ -55,8 +55,8 @@ export default function AgentScreen() {
   const series = price.data?.series.map((p) => p.close) ?? [];
   // DexScreener's 24h change is in percent; pct() takes a ratio.
   const change = token?.change24hPct == null ? null : token.change24hPct / 100;
-  const listed = data.plugins.some((p) => p.id === "hire" && p.enabled);
-  const autoReply = data.plugins.some((p) => p.id === "mail" && p.enabled);
+  const listed = data.capabilities.some((p) => p.id === "hire" && p.enabled);
+  const autoReply = data.capabilities.some((p) => p.id === "mail" && p.enabled);
   const recentError = data.logs.find((l) => l.kind === "error" && Date.now() - l.createdAt < 3_600_000);
   const mood = moodOf(agent, change, Boolean(recentError));
   const thought = data.logs.find((l) => l.kind === "think" || l.kind === "trade" || l.kind === "mail");
@@ -83,7 +83,7 @@ export default function AgentScreen() {
         </View>
       </View>
 
-      {data.plugins.some((p) => p.id === "hire-agents" && p.enabled) && hiring.data && <HireRequests agentId={id} view={hiring.data} onDone={() => void hiring.refresh()} />}
+      {data.capabilities.some((p) => p.id === "hire-agents" && p.enabled) && hiring.data && <HireRequests agentId={id} view={hiring.data} onDone={() => void hiring.refresh()} />}
 
       <HeroCard label="Treasury" meta={agent.paidUntil ? `Hosted to ${new Date(agent.paidUntil).toLocaleDateString()}` : "Hosting not paid yet"}>
         <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 8 }}>
@@ -128,7 +128,7 @@ export default function AgentScreen() {
       <Card label="Copilot" meta={agent.autopilotEnabled ? "On" : "Off"}>
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
           <Text style={{ flex: 1, color: colors.fg2, fontFamily: fonts.text, fontSize: 13, lineHeight: 19 }}>
-            {agent.autopilotEnabled ? "Trades on its own, inside its plugins' limits." : "Off: the agent doesn't trade on its own."}
+            {agent.autopilotEnabled ? "Trades on its own, inside its limits." : "Off: the agent doesn't trade on its own."}
           </Text>
           <Toggle value={agent.autopilotEnabled} onChange={(v) => void patch({ autopilotEnabled: v })} disabled={saving} />
         </View>
@@ -154,9 +154,9 @@ export default function AgentScreen() {
       <Card style={{ paddingVertical: 6 }}>
         <Row icon="mail" title="Inbox" subtitle={agent.email ?? "No address yet"} onPress={() => router.push(`/agent/${id}/inbox`)} right={mailbox.data?.unread ? <Badge label={`${mailbox.data.unread} new`} tone="accent" /> : undefined} />
         <Row icon="options" title="Email settings" subtitle={autoReply ? "Agent answers email itself" : "Mailbox, forwarding, blocked senders"} onPress={() => router.push(`/agent/${id}/mail-settings`)} />
-        <Row icon="storefront" title="Marketplace" subtitle={listed ? "Listed: anyone can hire this agent" : "Not listed"} onPress={() => router.push(`/agent/${id}/plugin/hire`)} />
+        <Row icon="storefront" title="Marketplace" subtitle={listed ? "Listed: anyone can hire this agent" : "Not listed"} onPress={() => router.push(`/agent/${id}/capability/hire`)} />
         <Row icon="pulse" title="Activity" subtitle="Timeline and trades" onPress={() => router.push(`/agent/${id}/activity`)} />
-        <Row icon="extension-puzzle" title="Plugins" subtitle={`${data.plugins.filter((p) => p.enabled).length} running`} onPress={() => router.push(`/agent/${id}/plugins`)} />
+        <Row icon="extension-puzzle" title="Capabilities" subtitle={`${data.capabilities.filter((p) => p.enabled).length} of ${data.capabilities.length} on`} onPress={() => router.push(`/agent/${id}/capabilities`)} />
         <Row icon="sparkles" title="Persona and strategy" subtitle={agent.aiModel} onPress={() => router.push(`/agent/${id}/settings`)} last />
       </Card>
 

@@ -44,7 +44,8 @@ export interface AgentDetails {
   premium: boolean;
   wallet: { address: string; balanceBnb: number | null };
   token: { priceUsd: number | null; priceBnb: number | null; marketCapUsd: number | null; liquidityUsd: number | null; volume24hUsd: number | null; change24hPct: number | null; curveProgressPct: number | null; graduated: boolean; tradeUrl: string } | null;
-  plugins: { id: string; name: string; category: string; enabled: boolean; budgetBnb: number; feeSharePct: number }[];
+  /** Its owner gets all of them; others, the ones that are on. */
+  capabilities: { id: string; name: string; category: string; summary: string; start: "on" | "acts" | "asks"; enabled: boolean; budgetBnb: number; feeSharePct: number }[];
   trades: { id: number; venue: string; symbol: string; side: string; size: number; sizeUnit: string; ok: boolean; rationale: string; createdAt: number }[];
   logs: { id: number; kind: string; message: string; createdAt: number }[];
 }
