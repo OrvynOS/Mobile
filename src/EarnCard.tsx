@@ -73,7 +73,7 @@ export function EarnCard() {
       ) : (
         <Skeleton lines={2} />
       )}
-      <Button title={`See all ${data?.vaults.length ?? ""} vaults on the web`.replace("  ", " ")} icon="open-outline" onPress={() => void Linking.openURL(`${APP_URL}/earn`)} />
+      <Button title={`See all ${data?.vaults.length ?? ""} vaults on the web`.replace("  ", " ")} icon="open-outline" onPress={() => void Linking.openURL(`${APP_URL}/finance?tab=earn`)} />
     </Card>
   );
 }
