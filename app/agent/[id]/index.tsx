@@ -155,6 +155,7 @@ export default function AgentScreen() {
         <Row icon="mail" title="Inbox" subtitle={agent.email ?? "No address yet"} onPress={() => router.push(`/agent/${id}/inbox`)} right={mailbox.data?.unread ? <Badge label={`${mailbox.data.unread} new`} tone="accent" /> : undefined} />
         <Row icon="options" title="Email settings" subtitle={autoReply ? "Agent answers email itself" : "Mailbox, forwarding, blocked senders"} onPress={() => router.push(`/agent/${id}/mail-settings`)} />
         <Row icon="storefront" title="Marketplace" subtitle={listed ? "Listed: anyone can hire this agent" : "Not listed"} onPress={() => router.push(`/agent/${id}/capability/hire`)} />
+        <Row icon="paper-plane" title="Telegram" subtitle="Talk to it through your own bot" onPress={() => router.push(`/agent/${id}/telegram`)} />
         <Row icon="pulse" title="Activity" subtitle="Timeline and trades" onPress={() => router.push(`/agent/${id}/activity`)} />
         <Row icon="extension-puzzle" title="Capabilities" subtitle={`${data.capabilities.filter((p) => p.enabled).length} of ${data.capabilities.length} on`} onPress={() => router.push(`/agent/${id}/capabilities`)} />
         <Row icon="sparkles" title="Persona and strategy" subtitle={agent.aiModel} onPress={() => router.push(`/agent/${id}/settings`)} last />
