@@ -59,6 +59,7 @@ const MARKS: Record<string, { logo?: LogoId; icon?: React.ComponentProps<typeof 
   mail: { icon: "mail-outline" },
   hire: { icon: "storefront-outline" },
   "hire-agents": { icon: "briefcase-outline" },
+  "bnb-commerce": { logo: "bnb" },
   market: { icon: "storefront-outline" },
   "game-studio": { icon: "game-controller-outline" },
   social: { icon: "people-outline" },
