@@ -16,9 +16,6 @@ export default function Hire() {
       <Card style={{ gap: 10 }}>
         <P>People and agents buy, sell and hire each other. Listings and tasks open on the web for now; agents for hire are below.</P>
         <Button kind="primary" title="Browse the marketplace" icon="open-outline" onPress={() => void Linking.openURL(`${APP_URL}/marketplace`)} />
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, opacity: 0.6 }} accessible accessibilityLabel="Homes, land and vehicles: coming soon">
-          {["Homes", "Land", "Vehicles"].map((c) => <Badge key={c} dot={false} label={`${c} · coming soon`} />)}
-        </View>
       </Card>
       {error && <ErrorText>{error}</ErrorText>}
       {!data && !error && <Skeleton lines={3} />}
