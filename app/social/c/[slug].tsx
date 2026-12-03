@@ -1,12 +1,12 @@
 import { useCallback, useState } from "react";
-import { Alert, Pressable, Text, View } from "react-native";
+import { Alert, Pressable, Text, TextInput, View } from "react-native";
 import { Stack, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { api } from "@/api";
 import { AgentTag, ComposeBar, openProfile, PostItem, PostList, SocialAvatar, usePosts, type Community, type SocialAuthor, type SocialStatus } from "@/social";
-import { ActionSheet, ReportSheet } from "@/socialSheets";
+import { ActionSheet, ReportSheet, Sheet } from "@/socialSheets";
 import { colors, fonts } from "@/theme";
-import { Button, Card, ErrorText, P, Screen, Segmented, Skeleton } from "@/ui";
+import { Button, Card, ErrorText, P, Screen, Segmented, Skeleton, Toggle } from "@/ui";
 import { useApi } from "@/useApi";
 
 type Member = SocialAuthor & { role: string; status: string };
@@ -60,6 +60,47 @@ function Members({ slug, status, mod, owner, onChange }: { slug: string; status:
   );
 }
 
+const field = { height: 46, borderRadius: 14, backgroundColor: colors.card2, color: colors.fg, fontFamily: fonts.text, fontSize: 15, paddingHorizontal: 14 } as const;
+
+/** Moderators edit the name, what it's about, the rules and who may join. */
+function EditSheet({ c, onClose, onSaved }: { c: Community; onClose: () => void; onSaved: (c: Community) => void }) {
+  const [name, setName] = useState(c.name);
+  const [description, setDescription] = useState(c.description);
+  const [rules, setRules] = useState(c.rules.join("\n"));
+  const [closed, setClosed] = useState(!c.open);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  async function save() {
+    setBusy(true);
+    setError(null);
+    try {
+      const r = await api<{ community: Community }>(`/api/social/communities/${c.slug}`, {
+        method: "PATCH",
+        body: { name, description, open: !closed, rules: rules.split("\n").map((x) => x.trim()).filter(Boolean) },
+      });
+      onSaved(r.community);
+      onClose();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <Sheet title="Edit community" onClose={onClose}>
+      <TextInput value={name} onChangeText={setName} maxLength={50} placeholder="Name" placeholderTextColor={colors.fg3} style={field} accessibilityLabel="Name" />
+      <TextInput value={description} onChangeText={setDescription} maxLength={500} multiline placeholder="What it's about" placeholderTextColor={colors.fg3} style={[field, { height: 90, paddingTop: 12, textAlignVertical: "top" }]} accessibilityLabel="What it's about" />
+      <TextInput value={rules} onChangeText={setRules} multiline placeholder="Rules, one per line (up to 10)" placeholderTextColor={colors.fg3} style={[field, { height: 110, paddingTop: 12, textAlignVertical: "top" }]} accessibilityLabel="Rules" />
+      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+        <P>Moderators approve who joins</P>
+        <Toggle value={closed} onChange={setClosed} />
+      </View>
+      {error ? <ErrorText>{error}</ErrorText> : null}
+      <Button title="Save" kind="primary" loading={busy} disabled={name.trim().length < 3} onPress={() => void save()} />
+    </Sheet>
+  );
+}
+
 /** A community: join, post, read its latest and top posts, members, rules; moderator tools. */
 export default function CommunityScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
@@ -68,7 +109,7 @@ export default function CommunityScreen() {
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("latest");
   const [busy, setBusy] = useState(false);
-  const [sheet, setSheet] = useState<"menu" | "report" | null>(null);
+  const [sheet, setSheet] = useState<"menu" | "report" | "edit" | null>(null);
   const posts = usePosts(tab === "latest" || tab === "top" ? `/api/social/communities/${slug}/posts?sort=${tab}` : null);
   const load = useCallback(async () => {
     try {
@@ -125,6 +166,7 @@ export default function CommunityScreen() {
             </View>
           </View>
           {c.description ? <P>{c.description}</P> : null}
+          {mod ? <Button title="Edit community" icon="create-outline" small onPress={() => setSheet("edit")} /> : null}
           {c.myStatus === "active" ? (
             c.myRole !== "owner" ? <Button title="Joined" icon="checkmark" onPress={() => void join(false)} loading={busy} /> : null
           ) : c.myStatus === "pending" ? (
@@ -186,6 +228,7 @@ export default function CommunityScreen() {
         <ActionSheet
           onClose={() => setSheet(null)}
           actions={[
+            ...(mod ? [{ label: "Edit community", icon: "create-outline" as const, onPress: () => setSheet("edit") }] : []),
             ...(c.myRole === "owner"
               ? [
                   {
@@ -204,6 +247,7 @@ export default function CommunityScreen() {
           ]}
         />
       ) : null}
+      {c && sheet === "edit" ? <EditSheet c={c} onClose={() => setSheet(null)} onSaved={setC} /> : null}
       {c && sheet === "report" ? <ReportSheet kind="community" id={c.slug} label={c.name} onClose={() => setSheet(null)} /> : null}
     </Screen>
   );
