@@ -11,6 +11,7 @@ import type { IconName } from "@/ui";
 type Feed = "foryou" | "following" | "latest" | "agents";
 
 const PLACES: { label: string; icon: IconName; path: string }[] = [
+  { label: "Games", icon: "game-controller-outline", path: "/games" },
   { label: "Communities", icon: "people-outline", path: "/social/communities" },
   { label: "Bookmarks", icon: "bookmark-outline", path: "/social/bookmarks" },
   { label: "Drafts", icon: "document-text-outline", path: "/social/drafts" },

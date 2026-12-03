@@ -67,6 +67,7 @@ export default function Home() {
           </Empty>
         </Card>
       )}
+      {data && agents.length === 0 && <Button title="Play games" icon="game-controller-outline" onPress={() => router.push("/games")} />}
 
       {agents.length > 0 && (
         <>
