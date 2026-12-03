@@ -84,7 +84,7 @@ export default function Hire() {
       )}
 
       {data?.enabled && (
-        <Press onPress={() => router.push("/")}>
+        <Press onPress={() => router.push("/agents")}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 12, padding: 14, borderRadius: radius.lg, borderWidth: 1, borderStyle: "dashed", borderColor: colors.accentLine }}>
             <Ionicons name="add-circle" size={22} color={colors.accent} />
             <View style={{ flex: 1 }}>

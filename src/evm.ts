@@ -37,9 +37,11 @@ async function waitForReceipt(provider: Eip1193, hash: string, timeoutMs = 120_0
   throw new Error(`Still waiting for ${hash} to confirm.`);
 }
 
-/** Send calls in order from `from`, each confirmed by the person. Resolves to their hashes. */
-export async function sendCalls(provider: Eip1193, from: string, calls: UnsignedCall[]) {
-  await provider.request({ method: "wallet_switchEthereumChain", params: [{ chainId: BSC_CHAIN_ID }] }).catch(() => undefined);
+/** Send calls in order from `from`, each confirmed by the person. Resolves to their hashes.
+ * On BNB Chain unless another chain is named (Ethereum 1, Base 8453: money only). */
+export async function sendCalls(provider: Eip1193, from: string, calls: UnsignedCall[], chainId?: number) {
+  const chain = chainId ? `0x${chainId.toString(16)}` : BSC_CHAIN_ID;
+  await provider.request({ method: "wallet_switchEthereumChain", params: [{ chainId: chain }] }).catch(() => undefined);
   const hashes: string[] = [];
   for (const call of calls) {
     try {
@@ -51,7 +53,7 @@ export async function sendCalls(provider: Eip1193, from: string, calls: Unsigned
             to: call.to,
             ...(call.data && call.data !== "0x" ? { data: call.data } : {}),
             value: `0x${BigInt(call.value || "0").toString(16)}`,
-            chainId: BSC_CHAIN_ID,
+            chainId: chain,
           },
         ],
       })) as string;

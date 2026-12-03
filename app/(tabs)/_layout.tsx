@@ -5,12 +5,13 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, fonts, scheme } from "@/theme";
 import { tap, type IconName } from "@/ui";
 
+// Social is home (the first tab, where the app opens); then agents, money, the market and deals.
 const TABS: Record<string, { label: string; icon: IconName; active: IconName }> = {
-  index: { label: "Agents", icon: "person-outline", active: "person" },
+  index: { label: "Social", icon: "people-outline", active: "people" },
+  agents: { label: "Agents", icon: "person-outline", active: "person" },
   bank: { label: "Finance", icon: "wallet-outline", active: "wallet" },
   hire: { label: "Market", icon: "storefront-outline", active: "storefront" },
   jobs: { label: "Deals", icon: "time-outline", active: "time" },
-  social: { label: "Social", icon: "people-outline", active: "people" },
   // mail opens from the Agents header, and the account from Finance
 
 };
@@ -68,10 +69,10 @@ export default function TabsLayout() {
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <Tabs screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.bg } }} tabBar={(props) => <TabBar state={props.state} navigateToTab={props.navigateToTab} />}>
         <Tabs.Screen name="index" />
+        <Tabs.Screen name="agents" />
         <Tabs.Screen name="bank" />
         <Tabs.Screen name="hire" />
         <Tabs.Screen name="jobs" />
-        <Tabs.Screen name="social" />
         <Tabs.Screen name="mail" />
         <Tabs.Screen name="account" />
       </Tabs>

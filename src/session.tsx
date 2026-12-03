@@ -41,7 +41,7 @@ interface SessionState {
   signInWithWallet: () => Promise<void>;
   signOut: () => Promise<void>;
   /** The embedded wallet, sending calls in-app (Orvyn wallet only), or null. */
-  wallet: () => { address: string; sendCalls: (calls: UnsignedCall[]) => Promise<string[]> } | null;
+  wallet: () => { address: string; sendCalls: (calls: UnsignedCall[], chainId?: number) => Promise<string[]> } | null;
 }
 
 const KEY = "orvyn.session.v1";
@@ -173,7 +173,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     // Only send from the wallet that is this session's account.
     if (privy.address !== session.accountId.toLowerCase()) return null;
     const address = privy.address;
-    return { address, sendCalls: async (calls: UnsignedCall[]) => sendCalls(await privy.provider(), address, calls) };
+    return { address, sendCalls: async (calls: UnsignedCall[], chainId?: number) => sendCalls(await privy.provider(), address, calls, chainId) };
   }, [session, privy]);
 
   const value = useMemo<SessionState>(

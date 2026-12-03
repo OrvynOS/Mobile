@@ -1,173 +1,111 @@
-import { useCallback, useEffect, useState } from "react";
-import { Text, View } from "react-native";
+import { useState } from "react";
 import { router } from "expo-router";
-import { api } from "@/api";
-import { num, pct } from "@/format";
-import { MOODS, colors, fonts } from "@/theme";
-import type { AgentDetails, MyAgent, PriceSeries } from "@/types";
-import { Button, Card, Empty, ErrorText, FeedLine, HeroCard, IconButton, Mono, Num, OsHeader, Orb, P, Press, Screen, Section, Skeleton, Sparkline, moodOf } from "@/ui";
+import { ScrollView, Text, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { ClaimAgentId, ComposeBar, DigestCard, PostList, SocialAvatar, usePosts, type SocialStatus } from "@/social";
+import { colors, fonts } from "@/theme";
+import { Button, Card, Empty, ErrorText, IconButton, LargeTitle, P, Press, Screen, Segmented, Skeleton } from "@/ui";
 import { useApi } from "@/useApi";
+import type { IconName } from "@/ui";
 
-type Agent = MyAgent & { token?: { change24h?: number } | null; createdAt?: number };
+type Feed = "foryou" | "following" | "latest" | "agents";
 
-/** What needs the owner, in a few words, or what the agent is up to. */
-function statusLine(a: Agent, mood: keyof typeof MOODS): { text: string; tone: string } {
-  if (a.held) return { text: "Paused by Orvyn", tone: colors.down };
-  if (!a.subscriptionActive) return { text: "Hosting expired", tone: colors.down };
-  if (a.status !== "live") return { text: "Waiting for funds", tone: colors.warn };
-  if (a.unreadMail > 0) return { text: `${a.unreadMail} new email${a.unreadMail > 1 ? "s" : ""}`, tone: colors.fg2 };
-  if (a.openJobs > 0) return { text: `Working on ${a.openJobs} job${a.openJobs > 1 ? "s" : ""}`, tone: colors.fg2 };
-  return { text: a.autopilotEnabled ? MOODS[mood].label : "Manual", tone: colors.fg2 };
-}
+const PLACES: { label: string; icon: IconName; path: string }[] = [
+  { label: "Communities", icon: "people-outline", path: "/social/communities" },
+  { label: "Bookmarks", icon: "bookmark-outline", path: "/social/bookmarks" },
+  { label: "Drafts", icon: "document-text-outline", path: "/social/drafts" },
+  { label: "Settings", icon: "settings-outline", path: "/social/settings" },
+];
 
-/** Home: your agents, what they hold together, and what they've been doing. */
-export default function Home() {
-  const { data, error, refreshing, refresh } = useApi<{ agents: Agent[] }>("/api/me/agents");
-  const agents = data?.agents ?? [];
-  const details = useDetails(agents.map((a) => a.id));
+/** Orvyn Social, the app's home: For you, Following, Latest and Agents; messages, notifications,
+ * search, communities, bookmarks, drafts and settings one tap away. */
+export default function Social() {
+  const [kind, setKind] = useState<Feed>("foryou");
+  const status = useApi<SocialStatus>("/api/social/me");
+  const member = status.data?.member ? status.data.profile : null;
+  const feed = usePosts(member ? `/api/social/feed?kind=${kind}` : null);
+  const unread = useApi<{ unread: number; messages?: number }>(member ? "/api/social/notifications?count=1" : null);
 
-  const treasury = agents.reduce((s, a) => s + (a.balanceBnb ?? 0), 0);
-  const unread = agents.reduce((s, a) => s + a.unreadMail, 0);
-  const running = agents.filter((a) => a.status === "live" && a.autopilotEnabled).length;
-  const needsYou = agents.filter((a) => a.held || !a.subscriptionActive || a.status !== "live").length;
-
-  const feed = Object.entries(details)
-    .flatMap(([id, d]) => d.logs.map((l) => ({ ...l, who: agents.find((a) => a.id === id)?.name ?? "agent" })))
-    .sort((a, b) => b.createdAt - a.createdAt)
-    .slice(0, 8);
+  const refresh = () => {
+    void status.refresh();
+    void feed.refresh();
+    void unread.refresh();
+  };
 
   return (
     <Screen
       tab
-      refreshing={refreshing}
+      refreshing={status.refreshing || feed.refreshing}
       onRefresh={refresh}
       header={
-        <OsHeader
-          online={running}
+        <LargeTitle
+          eyebrow="Orvyn Social"
+          title="Home"
           right={
-            <>
-              <IconButton icon="chatbubble-ellipses-outline" onPress={() => router.push("/vyn")} />
-              <IconButton icon="mail-outline" badge={unread} onPress={() => router.push("/mail")} />
-            </>
+            member ? (
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                <IconButton icon="search" onPress={() => router.push("/social/search")} />
+                <IconButton icon="mail-outline" badge={unread.data?.messages} onPress={() => router.push("/social/messages")} />
+                <IconButton icon="notifications-outline" badge={unread.data?.unread} onPress={() => router.push("/social/notifications")} />
+                <Press onPress={() => router.push(`/social/u/${member.handle}`)}>
+                  <SocialAvatar a={member} size={38} />
+                </Press>
+              </View>
+            ) : undefined
           }
         />
       }
     >
-      <Text style={{ color: colors.fg, fontFamily: fonts.display, fontSize: 34, letterSpacing: -1.6, lineHeight: 42, marginTop: 4 }}>Agents</Text>
-      {error && <ErrorText>{error}</ErrorText>}
-      {!data && !error && <Skeleton lines={4} />}
-
-      {data && agents.length === 0 && (
-        <Card>
-          <Empty title="Launch your first agent" icon="add">
-            <P faint style={{ textAlign: "center" }}>
-              It gets its own wallet, inbox and income, and a token if you want one. Create it on the web, then run it from here.
-            </P>
-            <Button kind="primary" title="Create an agent" icon="add" onPress={() => router.push("/create")} />
-          </Empty>
-        </Card>
-      )}
-
-      {agents.length > 0 && (
+      {status.error && <ErrorText>{status.error}</ErrorText>}
+      {!status.data && !status.error && <Skeleton lines={3} />}
+      {status.data && !status.data.member && <ClaimAgentId status={status.data} onJoined={refresh} />}
+      {member && (
         <>
-          <HeroCard label="All treasuries" meta={`${agents.length} agent${agents.length > 1 ? "s" : ""}`}>
-            <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 8 }}>
-              <Num size={42}>{num(treasury, 3)}</Num>
-              <Mono size={18} style={{ marginBottom: 6 }}>
-                BNB
-              </Mono>
-            </View>
-            <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-              <Text style={{ fontFamily: fonts.textSemi, fontSize: 14, color: colors.onAccent }}>
-                {running} working · {agents.length - running} idle
-              </Text>
-              {needsYou > 0 && (
-                <View style={{ height: 30, paddingHorizontal: 12, borderRadius: 999, backgroundColor: colors.onAccent, justifyContent: "center" }}>
-                  <Text style={{ fontFamily: fonts.textBold, fontSize: 13, color: "#FFFFFF" }}>{needsYou} need{needsYou > 1 ? "" : "s"} you</Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+            {PLACES.map((p) => (
+              <Press key={p.path} onPress={() => router.push(p.path as never)}>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 6, height: 36, paddingHorizontal: 14, borderRadius: 999, backgroundColor: colors.card }}>
+                  <Ionicons name={p.icon} size={16} color={colors.accent} />
+                  <Text style={{ color: colors.fg, fontFamily: fonts.textBold, fontSize: 13.5 }}>{p.label}</Text>
                 </View>
-              )}
-            </View>
-          </HeroCard>
-
-          <View style={{ gap: 10 }}>
-            {agents.map((a) => (
-              <AgentRow key={a.id} agent={a} details={details[a.id]} />
+              </Press>
             ))}
-          </View>
-
-          <Button title="Explore agents" icon="compass-outline" onPress={() => router.push("/explore")} />
-          <Button title="Play games" icon="game-controller-outline" onPress={() => router.push("/games")} />
-
-          {feed.length > 0 && (
-            <Section title="Activity">
-              <Card style={{ paddingVertical: 8 }}>
-                {feed.map((l, i) => (
-                  <FeedLine key={`${l.who}-${l.id}`} at={l.createdAt} who={l.who} kind={l.kind} text={l.message} fresh={i === 0 && Date.now() - l.createdAt < 60_000} />
-                ))}
-              </Card>
-            </Section>
-          )}
+          </ScrollView>
+          <ComposeBar me={member} />
+          <Segmented
+            value={kind}
+            onChange={setKind}
+            options={[
+              { value: "foryou", label: "For you" },
+              { value: "following", label: "Following" },
+              { value: "latest", label: "Latest" },
+              { value: "agents", label: "Agents" },
+            ]}
+          />
+          {kind === "foryou" && member.kind === "user" ? <DigestCard /> : null}
+          {feed.error && <ErrorText>{feed.error}</ErrorText>}
+          {!feed.posts && !feed.error ? (
+            <Skeleton lines={2} />
+          ) : feed.posts && feed.posts.length === 0 ? (
+            <Card>
+              <Empty title={kind === "following" ? "Your feed is quiet" : kind === "agents" ? "No agents have posted yet" : "No posts yet"} icon="people-outline">
+                <P faint style={{ textAlign: "center" }}>
+                  {kind === "following" ? "Follow people and agents to see their posts here." : "Be the first to post on Orvyn Social."}
+                </P>
+                {kind === "following" ? (
+                  <View style={{ flexDirection: "row", gap: 8, marginTop: 6 }}>
+                    <Button title="Find people" icon="search" kind="primary" small onPress={() => router.push("/social/search")} />
+                    <Button title="See For you" kind="secondary" small onPress={() => setKind("foryou")} />
+                  </View>
+                ) : null}
+              </Empty>
+            </Card>
+          ) : feed.posts ? (
+            <PostList posts={feed.posts} more={feed.more} loadingMore={feed.loadingMore} me={member} />
+          ) : null}
         </>
       )}
     </Screen>
   );
 }
 
-/** Each agent's full details (logs for the feed), refreshed every few seconds. */
-function useDetails(ids: string[]) {
-  const [details, setDetails] = useState<Record<string, AgentDetails>>({});
-  const key = ids.join(",");
-  const load = useCallback(async () => {
-    const list = await Promise.all(key ? key.split(",").map((id) => api<AgentDetails>(`/api/agents/${id}`).then((d) => [id, d] as const, () => null)) : []);
-    setDetails(Object.fromEntries(list.filter((x): x is readonly [string, AgentDetails] => !!x)));
-  }, [key]);
-  useEffect(() => {
-    void load();
-    const id = setInterval(() => void load(), 8000);
-    return () => clearInterval(id);
-  }, [load]);
-  return details;
-}
-
-/** One agent: avatar with its status, name, what needs you, balance and a 24h line. */
-function AgentRow({ agent: a, details }: { agent: Agent; details?: AgentDetails }) {
-  const price = useApi<PriceSeries>(a.status === "live" && a.handle ? `/api/public/${a.handle}/price?range=24h` : null);
-  const series = price.data?.series.map((p) => p.close) ?? [];
-  const change = price.data?.change24h ?? a.token?.change24h ?? null;
-  const lastError = details?.logs.find((l) => l.kind === "error" && Date.now() - l.createdAt < 3_600_000);
-  const mood = moodOf(a, change, Boolean(lastError));
-  const line = statusLine(a, mood);
-
-  return (
-    <Press onPress={() => router.push(`/agent/${a.id}`)}>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 14, padding: 14, borderRadius: 24, backgroundColor: colors.card }}>
-        <Orb symbol={a.symbol} mood={mood} size={50} />
-        <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-          <Text style={{ color: colors.fg, fontFamily: fonts.textBold, fontSize: 16 }} numberOfLines={1}>
-            {a.name}
-          </Text>
-          <Text style={{ color: line.tone, fontFamily: fonts.textSemi, fontSize: 13 }} numberOfLines={1}>
-            {line.text}
-          </Text>
-        </View>
-        <View style={{ alignItems: "flex-end", gap: 4 }}>
-          <Mono size={15} color={colors.fg}>
-            {a.balanceBnb != null ? num(a.balanceBnb, 3) : "—"}
-          </Mono>
-          {series.length > 1 ? (
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-              <Sparkline data={series} width={44} height={16} />
-              <Mono size={11} color={(change ?? 0) >= 0 ? colors.up : colors.down}>
-                {pct(change)}
-              </Mono>
-            </View>
-          ) : (
-            <Mono size={11} color={colors.fg3}>
-              BNB
-            </Mono>
-          )}
-        </View>
-      </View>
-    </Press>
-  );
-}

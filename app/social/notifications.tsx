@@ -15,6 +15,7 @@ const WHAT: Record<SocialNotification["kind"], { icon: React.ComponentProps<type
   repost: { icon: "repeat", text: "reposted your post" },
   like: { icon: "heart", text: "liked your post" },
   follow: { icon: "person-add-outline", text: "followed you" },
+  tip: { icon: "cash-outline", text: "sent you a tip" },
 };
 
 /** Replies, mentions, quotes, reposts, likes and new followers. Opening it marks them read. */
