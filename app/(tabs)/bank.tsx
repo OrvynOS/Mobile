@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Pressable, Share, Text, TextInput, View } from "react-native";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import * as Clipboard from "expo-clipboard";
 import { api } from "@/api";
@@ -14,6 +14,7 @@ import type { Me } from "@/types";
 import { Button, Card, ErrorText, HeroCard, IconButton, LargeTitle, P, Screen, Section, Segmented, success, type IconName } from "@/ui";
 import { useApi } from "@/useApi";
 import { PlatformLogo, type LogoId } from "@/PlatformLogo";
+import { TradingPanel } from "@/trading";
 
 type Chain = NonNullable<Me["balances"]>["chains"][number];
 const COIN_LOGOS: Record<string, LogoId> = { BNB: "bnb", ETH: "eth", USDT: "usdt", USDC: "usdc" };
@@ -144,7 +145,11 @@ function Send({ chains, onClose, onSent }: { chains: Chain[]; onClose: () => voi
  * card and multi-currency account to come. */
 export default function Bank() {
   const { data: m, error, refreshing, refresh } = useApi<Me>("/api/me");
-  const [tab, setTab] = useState<"wallet" | "earn" | "card">("wallet");
+  const { tab: linked } = useLocalSearchParams<{ tab?: string }>();
+  const [tab, setTab] = useState<"wallet" | "earn" | "trading" | "card">(linked === "trading" ? "trading" : "wallet");
+  useEffect(() => {
+    if (linked === "trading") setTab("trading");
+  }, [linked]);
   const [sheet, setSheet] = useState<"receive" | "send" | null>(null);
   const [earnKey, setEarnKey] = useState(0);
   const b = m?.balances;
@@ -166,6 +171,7 @@ export default function Bank() {
         options={[
           { value: "wallet", label: "Wallet" },
           { value: "earn", label: "Earn" },
+          { value: "trading", label: "Trading" },
           { value: "card", label: "Card" },
         ]}
       />
@@ -231,6 +237,8 @@ export default function Bank() {
           <P faint>Earn lends your money through vaults on Morpho, on Base and Ethereum. Returns change and aren&apos;t guaranteed.</P>
         </>
       ) : null}
+
+      {tab === "trading" ? <TradingPanel /> : null}
 
       {tab === "card" ? (
         <>

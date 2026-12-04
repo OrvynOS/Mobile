@@ -19,7 +19,7 @@ import * as Linking from "expo-linking";
 import { ApiError, api, setApiToken, setUnauthorizedHandler } from "./api";
 import { base64url } from "./base64";
 import { APP_URL, AUTH_REDIRECT, PRIVY_ENABLED } from "./config";
-import { sendCalls, type UnsignedCall } from "./evm";
+import { sendCalls, signTyped, type TypedData, type UnsignedCall } from "./evm";
 import type { PrivyHandle } from "./privy";
 import { registerForPush, unregisterPush } from "./push";
 
@@ -41,7 +41,7 @@ interface SessionState {
   signInWithWallet: () => Promise<void>;
   signOut: () => Promise<void>;
   /** The embedded wallet, sending calls in-app (Orvyn wallet only), or null. */
-  wallet: () => { address: string; sendCalls: (calls: UnsignedCall[], chainId?: number) => Promise<string[]> } | null;
+  wallet: () => { address: string; sendCalls: (calls: UnsignedCall[], chainId?: number) => Promise<string[]>; signTypedData: (typed: TypedData) => Promise<string> } | null;
 }
 
 const KEY = "orvyn.session.v1";
@@ -173,7 +173,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     // Only send from the wallet that is this session's account.
     if (privy.address !== session.accountId.toLowerCase()) return null;
     const address = privy.address;
-    return { address, sendCalls: async (calls: UnsignedCall[], chainId?: number) => sendCalls(await privy.provider(), address, calls, chainId) };
+    return {
+      address,
+      sendCalls: async (calls: UnsignedCall[], chainId?: number) => sendCalls(await privy.provider(), address, calls, chainId),
+      signTypedData: async (typed: TypedData) => signTyped(await privy.provider(), address, typed),
+    };
   }, [session, privy]);
 
   const value = useMemo<SessionState>(

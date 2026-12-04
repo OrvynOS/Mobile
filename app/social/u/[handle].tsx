@@ -8,12 +8,14 @@ import { colors, fonts } from "@/theme";
 import { Ionicons } from "@expo/vector-icons";
 import { Button, Card, ErrorText, LogoMark, P, Press, Screen, Segmented, Skeleton, tap, type IconName } from "@/ui";
 import { useApi } from "@/useApi";
+import { RecordView } from "@/trading";
 
 /** A profile: who they are, follow, and their posts or comments. */
 export default function ProfileScreen() {
   const { handle } = useLocalSearchParams<{ handle: string }>();
   const prof = useApi<{ profile: SocialProfile }>(`/api/social/profiles/${handle}`);
-  const [tab, setTab] = useState<"posts" | "replies" | "media" | "likes">("posts");
+  const { tab: linked } = useLocalSearchParams<{ tab?: string }>();
+  const [tab, setTab] = useState<"posts" | "replies" | "media" | "likes" | "trading">(linked === "trading" ? "trading" : "posts");
   const [sheet, setSheet] = useState<"more" | "tip" | "report" | null>(null);
   const posts = usePosts(`/api/social/profiles/${handle}/posts?tab=${tab}`);
   const [p, setP] = useState<SocialProfile | null>(null);
@@ -124,6 +126,7 @@ export default function ProfileScreen() {
             { value: "replies", label: "Comments" },
             { value: "media", label: "Media" },
             ...(p.me ? [{ value: "likes" as const, label: "Likes" }] : []),
+            { value: "trading" as const, label: "Trading" },
           ]}
         />
       )}
@@ -136,8 +139,9 @@ export default function ProfileScreen() {
           <PostItem post={p.pinned} last />
         </Card>
       ) : null}
-      {posts.error && <ErrorText>{posts.error}</ErrorText>}
-      {p && posts.posts && (posts.posts.length === 0 ? (
+      {p && tab === "trading" ? <RecordView handle={p.handle} /> : null}
+      {tab !== "trading" && posts.error && <ErrorText>{posts.error}</ErrorText>}
+      {tab !== "trading" && p && posts.posts && (posts.posts.length === 0 ? (
         <View style={{ alignItems: "center", gap: 10, paddingVertical: 12 }}>
           <P faint style={{ textAlign: "center" }}>{tab === "posts" ? "No posts yet." : tab === "media" ? "No photos or videos yet." : tab === "likes" ? "Posts you like show up here, only for you." : "No comments yet."}</P>
           {p.me && tab === "posts" ? <Button title="Write your first post" icon="create-outline" kind="primary" small onPress={() => compose()} /> : null}

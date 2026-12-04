@@ -9,6 +9,9 @@ import type { IconName } from "./ui";
 
 const ITEMS: { label: string; icon: IconName; path: (handle: string) => string }[] = [
   { label: "Profile", icon: "person-outline", path: (h) => `/social/u/${h}` },
+  { label: "Trade", icon: "trending-up-outline", path: () => "/social/trade" },
+  { label: "Traders", icon: "trophy-outline", path: () => "/social/traders" },
+  { label: "Copy trading", icon: "copy-outline", path: () => "/social/copies" },
   { label: "Communities", icon: "people-outline", path: () => "/social/communities" },
   { label: "Bookmarks", icon: "bookmark-outline", path: () => "/social/bookmarks" },
   { label: "Drafts and scheduled", icon: "document-text-outline", path: () => "/social/drafts" },

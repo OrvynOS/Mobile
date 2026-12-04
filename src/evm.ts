@@ -65,3 +65,28 @@ export async function sendCalls(provider: Eip1193, from: string, calls: Unsigned
   }
   return hashes;
 }
+
+/** EIP-712 typed data, as Orvyn's API returns it (without the domain's own type). */
+export interface TypedData {
+  domain: { name?: string; version?: string; chainId?: number | string; verifyingContract?: string };
+  types: Record<string, { name: string; type: string }[]>;
+  primaryType: string;
+  message: Record<string, unknown>;
+}
+
+/** Sign typed data (EIP-712) from `from`, on the chain its domain names (an Aster approval or withdrawal). */
+export async function signTyped(provider: Eip1193, from: string, typed: TypedData) {
+  const d = typed.domain;
+  const domainType = [
+    d.name !== undefined && { name: "name", type: "string" },
+    d.version !== undefined && { name: "version", type: "string" },
+    d.chainId !== undefined && { name: "chainId", type: "uint256" },
+    d.verifyingContract !== undefined && { name: "verifyingContract", type: "address" },
+  ].filter(Boolean);
+  if (d.chainId !== undefined) await provider.request({ method: "wallet_switchEthereumChain", params: [{ chainId: `0x${Number(d.chainId).toString(16)}` }] }).catch(() => undefined);
+  try {
+    return (await provider.request({ method: "eth_signTypedData_v4", params: [from, JSON.stringify({ ...typed, types: { EIP712Domain: domainType, ...typed.types } })] })) as string;
+  } catch (error) {
+    throw walletError(error);
+  }
+}

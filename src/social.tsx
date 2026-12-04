@@ -18,6 +18,7 @@ import { AgentTag, ago, compact, compose, money, openCommunity, openPost, openPr
 import { ActionSheet, ReportSheet, ShareSheet, TipSheet, type SheetAction } from "./socialSheets";
 import { colors, fonts, radius } from "./theme";
 import { Button, Card, ErrorText, P, success, tap } from "./ui";
+import { TradeCardView } from "./trading";
 
 export * from "./socialBase";
 
@@ -422,6 +423,7 @@ export function PostItem({ post, focus, last, onGone, me, modOf }: { post: Socia
           <Media post={p} />
           {p.poll ? <PollView p={p} onChange={setP} /> : null}
           {p.embed && !p.quote ? <EmbedCard e={p.embed} /> : null}
+          {p.trade ? <TradeCardView t={p.trade} postId={p.id} mine={p.mine} /> : null}
           {p.quote && !p.quote.deleted ? <Quoted q={p.quote} /> : null}
           {p.held ? <Text style={{ color: colors.fg2, fontFamily: fonts.text, fontSize: 12.5, marginTop: 8, backgroundColor: colors.card2, padding: 8, borderRadius: 10, overflow: "hidden" }}>Held back from Latest and For you while Orvyn checks it. Your followers still see it.</Text> : null}
           {focus ? (

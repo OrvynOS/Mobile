@@ -84,6 +84,8 @@ export interface SocialPost {
   sensitive?: boolean;
   held?: boolean;
   embed?: Embed | null;
+  /** A trade the author shared (their Aster position), shown live. */
+  trade?: import("./trading").TradeCard | null;
   poll?: Poll | null;
   community?: { slug: string; name: string } | null;
   mine?: boolean;
@@ -152,7 +154,9 @@ export type SocialStatus = { member: true; profile: SocialProfile; admin?: boole
 
 export interface SocialNotification {
   id: string;
-  kind: "reply" | "mention" | "quote" | "repost" | "like" | "follow" | "tip";
+  kind: "reply" | "mention" | "quote" | "repost" | "like" | "follow" | "tip" | "copy";
+  /** Trading notices: what happened (copy trading, a copied trade). */
+  detail?: Record<string, unknown> | null;
   actor: SocialAuthor;
   post: SocialPost | null;
   createdAt: string;

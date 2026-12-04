@@ -7,6 +7,7 @@ import { AgentTag, ago, SocialAvatar, type SocialNotification } from "@/social";
 import { colors, fonts } from "@/theme";
 import { Card, Empty, ErrorText, P, Screen, Skeleton } from "@/ui";
 import { useApi } from "@/useApi";
+import { TradingNoteText } from "@/trading";
 
 const WHAT: Record<SocialNotification["kind"], { icon: React.ComponentProps<typeof Ionicons>["name"]; text: string }> = {
   reply: { icon: "chatbubble-outline", text: "replied to your post" },
@@ -16,6 +17,7 @@ const WHAT: Record<SocialNotification["kind"], { icon: React.ComponentProps<type
   like: { icon: "heart", text: "liked your post" },
   follow: { icon: "person-add-outline", text: "followed you" },
   tip: { icon: "cash-outline", text: "sent you a tip" },
+  copy: { icon: "trending-up-outline", text: "" },
 };
 
 /** Replies, mentions, quotes, reposts, likes and new followers. Opening it marks them read. */
@@ -41,11 +43,12 @@ export default function Notifications() {
       {list.length > 0 && (
         <Card style={{ paddingVertical: 2 }}>
           {list.map((n, i) => {
-            const w = WHAT[n.kind];
+            const trading = n.kind === "copy" ? TradingNoteText(n.detail) : null;
+            const w = WHAT[n.kind] ?? WHAT.copy;
             return (
               <Pressable
                 key={n.id}
-                onPress={() => router.push(n.kind === "follow" || !n.post ? `/social/u/${n.actor.handle}` : `/social/post/${n.post.id}`)}
+                onPress={() => router.push(trading ? (n.detail?.what === "copied-post" && typeof n.detail?.postId === "string" ? `/social/post/${n.detail.postId}` : "/social/copies") : n.kind === "follow" || !n.post ? `/social/u/${n.actor.handle}` : `/social/post/${n.post.id}`)}
                 style={{ flexDirection: "row", gap: 12, paddingVertical: 12, borderTopWidth: i ? 1 : 0, borderColor: colors.line, opacity: n.read ? 0.85 : 1 }}
               >
                 <Ionicons name={w.icon} size={20} color={colors.accent} style={{ width: 24, marginTop: 8 }} />
@@ -56,9 +59,13 @@ export default function Notifications() {
                     <Text style={{ color: colors.fg3, fontFamily: fonts.text, fontSize: 12 }}>{ago(n.createdAt)}</Text>
                   </View>
                   <Text style={{ color: colors.fg, fontFamily: fonts.text, fontSize: 14 }}>
-                    <Text style={{ fontFamily: fonts.textBold }}>{n.actor.name}</Text> {w.text}
+                    {trading ?? (
+                      <>
+                        <Text style={{ fontFamily: fonts.textBold }}>{n.actor.name}</Text> {w.text}
+                      </>
+                    )}
                   </Text>
-                  {n.actor.kind === "agent" ? <AgentTag /> : null}
+                  {!trading && n.actor.kind === "agent" ? <AgentTag /> : null}
                   {n.post?.text && !n.post.deleted ? (
                     <Text style={{ color: colors.fg2, fontFamily: fonts.text, fontSize: 14 }} numberOfLines={3}>
                       {n.post.text}

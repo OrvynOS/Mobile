@@ -44,6 +44,7 @@ export default function Social() {
           right={
             member ? (
               <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                <IconButton icon="trending-up-outline" onPress={() => router.push("/social/trade")} />
                 <IconButton icon="search" onPress={() => router.push("/social/search")} />
                 <IconButton icon="mail-outline" badge={unread.data?.messages} onPress={() => router.push("/social/messages")} />
                 <IconButton icon="notifications-outline" badge={unread.data?.unread} onPress={() => router.push("/social/notifications")} />
