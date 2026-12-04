@@ -91,10 +91,11 @@ export function LogoMark({ size = 24, color = colors.fg, node = colors.accent }:
 }
 
 /** The top bar on tab screens: wordmark, how many agents are online, and actions. */
-export function OsHeader({ online, right }: { online?: number; right?: ReactNode }) {
+export function OsHeader({ online, right, left }: { online?: number; right?: ReactNode; left?: ReactNode }) {
   return (
     <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 44 }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+        {left}
         <LogoMark size={24} />
         <Text style={{ fontFamily: fonts.display, fontSize: 20, color: colors.fg, letterSpacing: -0.7 }}>orvyn</Text>
       </View>
@@ -112,10 +113,10 @@ export function OsHeader({ online, right }: { online?: number; right?: ReactNode
 }
 
 /** Screen title for tab screens: the top bar, then a big title. */
-export function LargeTitle({ eyebrow, title, right }: { eyebrow?: string; title: string; right?: ReactNode }) {
+export function LargeTitle({ eyebrow, title, right, left }: { eyebrow?: string; title: string; right?: ReactNode; left?: ReactNode }) {
   return (
     <View style={{ gap: space(4), marginBottom: space(1) }}>
-      <OsHeader right={right} />
+      <OsHeader right={right} left={left} />
       <View style={{ gap: 2, paddingHorizontal: 2 }}>
         {eyebrow ? <Text style={t.eyebrow}>{eyebrow}</Text> : null}
         <Text style={t.large}>{title}</Text>
@@ -363,7 +364,7 @@ export function Orb({ symbol, mood = "active", size = 56 }: { symbol: string; mo
 // ---------------------------------------------------------------------------------------------
 
 /** Pressable that dips a little and ticks a haptic. */
-export function Press({ children, onPress, disabled, style, haptic = true }: { children: ReactNode; onPress?: () => void; disabled?: boolean; style?: StyleProp<ViewStyle>; haptic?: boolean }) {
+export function Press({ children, onPress, disabled, style, haptic = true, accessibilityLabel }: { children: ReactNode; onPress?: () => void; disabled?: boolean; style?: StyleProp<ViewStyle>; haptic?: boolean; accessibilityLabel?: string }) {
   const scale = useRef(new Animated.Value(1)).current;
   const to = (v: number) => Animated.spring(scale, { toValue: v, useNativeDriver: true, speed: 40, bounciness: 4 }).start();
   return (
@@ -376,6 +377,8 @@ export function Press({ children, onPress, disabled, style, haptic = true }: { c
       onPressOut={() => to(1)}
       disabled={disabled || !onPress}
       style={style}
+      accessibilityRole={onPress ? "button" : undefined}
+      accessibilityLabel={accessibilityLabel}
     >
       <Animated.View style={{ transform: [{ scale }], opacity: disabled ? 0.45 : 1 }}>{children}</Animated.View>
     </Pressable>
