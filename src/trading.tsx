@@ -47,6 +47,7 @@ export interface TradingStatus {
   approvalStarted?: boolean;
   approvedUntil?: number | null;
   ceilings: { maxLeverage: number; maxOrderUsd: number };
+  restricted?: string[];
   limits?: { maxLeverage: number; maxPositionUsd: number; widestStopPct: number; symbols: string[] | null };
   listing?: { public: boolean; profitSharePct: number; bio: string; autoPost: boolean };
   account?: { equityUsd: number; availableUsd: number; positions: Position[]; error?: string };
@@ -98,6 +99,12 @@ export interface Copy {
   feeOwedUsd: number;
   positions: { symbol: string; side: "long" | "short"; leverage: number; sizeUsd: number; roePct: number }[];
 }
+
+const COUNTRY: Record<string, string> = { US: "the United States", GB: "the United Kingdom", CU: "Cuba", IR: "Iran", KP: "North Korea", SY: "Syria", FR: "France", DE: "Germany", CA: "Canada", RU: "Russia" };
+const countries = (codes: string[] = []) => {
+  const n = codes.map((c) => COUNTRY[c] ?? c);
+  return n.length < 2 ? n.join("") : `${n.slice(0, -1).join(", ")} or ${n[n.length - 1]}`;
+};
 
 export const RISK =
   "Perpetual futures are risky: leverage multiplies losses as well as gains, and a position can be liquidated. A trader's past results don't predict their next ones, and copying them promises nothing. Only trade money you can afford to lose.";
@@ -497,6 +504,7 @@ export function TradingPanel() {
   const [dep, setDep] = useState("50");
   const [wd, setWd] = useState("");
   const [owed, setOwed] = useState<Copy[]>([]);
+  const [declared, setDeclared] = useState(false);
   useEffect(() => {
     api<{ copies: Copy[] }>("/api/social/trading/copies").then((r) => setOwed(r.copies.filter((c) => c.feeOwedUsd >= 0.01))).catch(() => undefined);
   }, []);
@@ -549,14 +557,21 @@ export function TradingPanel() {
             You trade perps from your own Aster account. Sign once to approve a trading key: Orvyn can then place perp trades for you (and copy the traders you choose), within your limits, with a stop-loss on every position. It can&apos;t withdraw,
             trade spot or move your money, and you can revoke it on Aster any time.
           </P>
+          <View style={{ flexDirection: "row", gap: 10, alignItems: "center" }}>
+            <Toggle value={declared} onChange={setDeclared} />
+            <Text style={{ flex: 1, color: colors.fg2, fontFamily: fonts.text, fontSize: 13 }}>
+              I don&apos;t live in, and I&apos;m not trading from, {countries(s.restricted)}. Aster doesn&apos;t serve these places, and Orvyn checks where each trade comes from.
+            </Text>
+          </View>
           <Button
             title={renewSoon ? "Renew (sign in your wallet)" : "Approve trading key"}
             kind="primary"
             icon="key-outline"
+            disabled={!declared}
             loading={busy === "approve"}
             onPress={() =>
               void step("approve", async () => {
-                const r = await api<{ params: [string, string][]; typedData: TypedData }>("/api/social/trading/setup", { body: {} });
+                const r = await api<{ params: [string, string][]; typedData: TypedData }>("/api/social/trading/setup", { body: { declaration: declared } });
                 const signature = await w.signTypedData(r.typedData);
                 await api("/api/social/trading/setup/approve", { body: { params: r.params, signature } });
                 return "Your trading key is approved. Trade from Orvyn Social.";
