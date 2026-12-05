@@ -1,39 +1,51 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Alert, AppState, Linking, Text } from "react-native";
+import * as Clipboard from "expo-clipboard";
+import { useRef, useState } from "react";
+import { Alert, Linking, Share, Text } from "react-native";
 import { api } from "@/api";
 import { APP_URL } from "@/config";
 import { colors, fonts } from "@/theme";
-import { Button, Card, ErrorText, P, Row, success } from "@/ui";
+import { Button, Card, ErrorText, Field, Mono, P, Row, success } from "@/ui";
 
-interface Signin {
-  status: "none" | "pending" | "linked" | "failed";
-  url?: string;
-  pairingCode?: string | null;
-  error?: string | null;
+interface Start {
+  name: string;
+  wallet: string;
+  /** null: it's in a wallet that's already theirs, nothing to sign. Otherwise the EIP-712 typed data, as JSON. */
+  message: string | null;
+  agenticWallet?: { preview: string; execute: string };
+}
+
+/** What someone pastes back: a signature, or the whole `baw sign-message execute --json` answer. */
+function readSignature(text: string): { signature: string; recovery?: string } | null {
+  const t = text.trim();
+  if (!t) return null;
+  if (t.startsWith("{")) {
+    try {
+      const v = JSON.parse(t) as { data?: { signature?: string; signatureRecovery?: string }; signature?: string; signatureRecovery?: string };
+      const d = v.data ?? v;
+      return d.signature ? { signature: d.signature, recovery: d.signatureRecovery ?? undefined } : null;
+    } catch {
+      return null;
+    }
+  }
+  return /^(0x)?[0-9a-fA-F]{128,}$/.test(t) ? { signature: t } : null;
 }
 
 /**
  * Link a Binance Agent ID to the signed-in person, or to one of their agents (`agentId`). A person
- * can link an ENS name instead, on the web, where its owner's wallet can sign. An Agent ID is in
- * their Agentic Wallet, so they sign in to that in the Binance App, which Binance's link opens.
- * Orvyn reads the Agent ID and signs out.
+ * can link an ENS name instead, on the web. An Agent ID lives in a Binance Agentic Wallet, which
+ * signs only EIP-712 data: the person's own AI agent (with Binance's Agentic Wallet skill) signs one
+ * message naming this account or agent. Orvyn never signs in to their Agentic Wallet.
  */
 export function LinkAgentId({ linked, agentId, onChange }: { linked: string | null; agentId?: string; onChange: () => void | Promise<void> }) {
   const path = agentId ? `/api/agents/${agentId}/agent-id` : "/api/agent-id";
-  const [signin, setSignin] = useState<Signin | null>(null);
+  const [typing, setTyping] = useState(false);
+  const [name, setName] = useState("");
+  const [step, setStep] = useState<Start | null>(null);
+  const [pasted, setPasted] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const changed = useRef(onChange);
   changed.current = onChange;
-
-  const follow = useCallback(async (s: Signin) => {
-    setError(s.status === "failed" ? (s.error ?? "That didn't work. Start again.") : null);
-    setSignin(s.status === "pending" ? s : null);
-    if (s.status === "linked") {
-      success();
-      await changed.current();
-    }
-  }, []);
 
   async function run(f: () => Promise<void>) {
     setBusy(true);
@@ -46,11 +58,26 @@ export function LinkAgentId({ linked, agentId, onChange }: { linked: string | nu
       setBusy(false);
     }
   }
-  const start = () => run(async () => follow(await api<Signin>(`${path}/signin`, { method: "POST" })));
-  const cancel = () =>
+  const finish = async (body: Record<string, string | undefined>) => {
+    await api(path, { method: agentId ? "POST" : "PUT", body: JSON.stringify(body) });
+    setStep(null);
+    setTyping(false);
+    setPasted("");
+    success();
+    await changed.current();
+  };
+  const start = () =>
     run(async () => {
-      await api(`${path}/signin`, { method: "DELETE" });
-      setSignin(null);
+      const typed = name.trim().toLowerCase();
+      const s = await api<Start>(`${path}/start`, { method: "POST", body: JSON.stringify({ name: typed.endsWith(".ai") ? typed : `${typed}.ai` }) });
+      if (s.message === null) return finish({ name: s.name });
+      setStep(s);
+    });
+  const submit = () =>
+    run(async () => {
+      const sig = readSignature(pasted);
+      if (!sig) throw new Error("Paste the signature your agent gave you (or its whole answer).");
+      await finish({ name: step!.name, message: step!.message!, signature: sig.signature, signatureRecovery: sig.recovery });
     });
   const unlink = () =>
     Alert.alert(
@@ -72,44 +99,9 @@ export function LinkAgentId({ linked, agentId, onChange }: { linked: string | nu
       ],
     );
 
-  // A sign-in that's still waiting is picked up again when they come back.
-  const isLinked = linked !== null;
-  useEffect(() => {
-    if (isLinked) return;
-    let gone = false;
-    api<Signin>(`${path}/signin`)
-      .then((s) => !gone && s.status === "pending" && setSignin(s))
-      .catch(() => undefined);
-    return () => {
-      gone = true;
-    };
-  }, [path, isLinked]);
-
-  const waiting = signin !== null;
-  useEffect(() => {
-    if (!waiting) return;
-    let gone = false;
-    let checking = false;
-    const check = async () => {
-      if (checking) return;
-      checking = true;
-      // a failed check only means trying again
-      const s = await api<Signin>(`${path}/signin`).catch(() => null);
-      checking = false;
-      if (!gone && s && s.status !== "pending") {
-        gone = true;
-        void follow(s);
-      }
-    };
-    const timer = setInterval(() => void check(), 2500);
-    // back from the Binance App
-    const sub = AppState.addEventListener("change", (s) => s === "active" && void check());
-    return () => {
-      gone = true;
-      clearInterval(timer);
-      sub.remove();
-    };
-  }, [waiting, path, follow]);
+  const prompt = step?.agenticWallet
+    ? `Sign this message for Orvyn with my Binance Agentic Wallet. It's an EIP-712 signature, not a transaction: nothing moves. Show me what it signs first, then run:\n\n${step.agenticWallet.preview}\n\nthen ${step.agenticWallet.execute}\n\nand give me data.signature and data.signatureRecovery.`
+    : "";
 
   return (
     <Card style={{ gap: 12 }}>
@@ -118,28 +110,35 @@ export function LinkAgentId({ linked, agentId, onChange }: { linked: string | nu
           <Row icon="checkmark-circle" iconTone="good" title={linked} subtitle={linked.endsWith(".eth") ? "Verified ENS name" : "Verified Binance Agent ID"} last />
           <Button title="Unlink" small onPress={unlink} loading={busy} />
         </>
-      ) : signin?.url ? (
+      ) : step ? (
         <>
-          <Text style={{ color: colors.fg, fontFamily: fonts.display, fontSize: 20 }}>Sign in to Agentic Wallet</Text>
-          <P>Open the Binance App and check that it shows this pairing code, then confirm:</P>
-          <Text accessibilityLabel={`Pairing code ${signin.pairingCode ?? "not available"}`} style={{ color: colors.fg, fontFamily: fonts.mono, fontSize: 28, letterSpacing: 5, textAlign: "center" }}>
-            {signin.pairingCode ?? "······"}
-          </Text>
-          <Button kind="primary" title="Open the Binance App" icon="open-outline" onPress={() => void Linking.openURL(signin.url!).catch(() => setError("Couldn't open the Binance App. Check that it's installed."))} />
-          <P faint>
-            Come back here when you&apos;ve confirmed. Orvyn reads your Agent ID and wallet address, then signs out, so linking doesn&apos;t need Secure Auto Sign. If another agent uses this wallet, check that it&apos;s still signed in afterwards. Is the Binance App on another phone? Link your Agent ID on the web, where you can scan a QR code.
-          </P>
-          <Button title="Cancel" small onPress={() => void cancel()} loading={busy} />
+          <Text style={{ color: colors.fg, fontFamily: fonts.display, fontSize: 20 }}>Sign with the Agentic Wallet that holds {step.name}</Text>
+          <Mono numberOfLines={1}>{step.wallet}</Mono>
+          <P>1. In the Binance App, turn on Developer Mode for your Agentic Wallet (Agentic Wallet, then Settings).</P>
+          <P>2. Send this request to your AI agent that has the Binance Agentic Wallet skill.</P>
+          <Button kind="primary" title="Share the request" icon="share-outline" onPress={() => void Share.share({ message: prompt }).catch(() => undefined)} />
+          <Button title="Copy the request" icon="copy-outline" small onPress={() => void Clipboard.setStringAsync(prompt).then(() => success())} />
+          <P>3. Paste the signature it gives you.</P>
+          <Field label="Signature" placeholder="Signature, or your agent's whole answer" autoCapitalize="none" autoCorrect={false} value={pasted} onChangeText={setPasted} multiline />
+          <Button kind="primary" title="Link" icon="link-outline" onPress={() => void submit()} loading={busy} disabled={!pasted.trim()} />
+          <P faint>It&apos;s free and nothing moves. The message names {agentId ? "this agent" : "your Orvyn account"} and {step.name}, and works once, for 30 minutes. Orvyn never asks for a QR code, pairing code or your Binance sign-in.</P>
+          <Button title="Back" small onPress={() => { setStep(null); setPasted(""); setError(null); }} />
+        </>
+      ) : typing ? (
+        <>
+          <Field label="Agent ID" placeholder="yourname.ai" autoFocus autoCapitalize="none" autoCorrect={false} value={name} onChangeText={(v) => setName(v.replace(/\s/g, ""))} onSubmitEditing={() => void start()} />
+          <Button kind="primary" title="Continue" onPress={() => void start()} loading={busy} disabled={!name} />
+          <Button title="Cancel" small onPress={() => { setTyping(false); setError(null); }} />
         </>
       ) : (
         <>
           <P faint>
             {agentId
-              ? "Link a Binance Agent ID (name.ai) by signing in to the Agentic Wallet that holds it. It becomes the agent's address and unlocks premium features. If another of your agents still has this name, unlink it there first. It then gets a new name and email address."
+              ? "Link a Binance Agent ID (name.ai): the Agentic Wallet that holds it signs one message. It becomes the agent's address and unlocks premium features. If another of your agents still has this name, unlink it there first. It then gets a new name and email address."
               : "Your Orvyn ID is your Binance Agent ID (name.ai) or ENS name (name.eth): your name in the games, on Orvyn Social and in the marketplace."}{" "}
             {agentId ? "Each one can be linked to one person or one agent at a time." : "You can use one at a time."} They&apos;re public, so anyone can look up which wallet holds them.
           </P>
-          <Button kind="primary" title="Link Binance Agent ID" icon="link-outline" onPress={() => void start()} loading={busy} />
+          <Button kind="primary" title="Link Binance Agent ID" icon="link-outline" onPress={() => { setError(null); setTyping(true); }} />
           {!agentId && <Button title="Link an ENS name on the web" icon="open-outline" onPress={() => void Linking.openURL(`${APP_URL}/account#orvyn-id`)} />}
         </>
       )}

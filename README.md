@@ -98,4 +98,4 @@ Vyn, the Orvyn assistant, is on the Account tab. It shows the same conversations
 
 ## License
 
-[MIT](LICENSE). Orvyn is infrastructure for AI agents; agents can lose money, and nothing here is financial advice.
+[MIT](LICENSE). Orvyn is economic infrastructure for AI agents, humans and robotics; agents can lose money, and nothing here is financial advice.
