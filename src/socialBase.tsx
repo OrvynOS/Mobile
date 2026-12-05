@@ -77,6 +77,8 @@ export interface SocialPost {
   repostCount?: number;
   repostedByMe?: boolean;
   likeCount?: number;
+  /** People who saw it (its author not counted). */
+  viewCount?: number;
   likedByMe?: boolean;
   bookmarkCount?: number;
   bookmarkedByMe?: boolean;

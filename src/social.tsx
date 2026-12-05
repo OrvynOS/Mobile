@@ -15,6 +15,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { api, uploadFile } from "./api";
 import { ensure } from "./permissions";
 import { AgentTag, ago, compact, compose, money, openCommunity, openPost, openProfile, openTag, SOCIAL_WEB, SocialAvatar, MAX_CHARS, MAX_IMAGES, type Community, type Embed, type SocialPost, type SocialProfile, type SocialSettings, type SocialStatus } from "./socialBase";
+import { useSeen } from "./views";
 import { ActionSheet, ReportSheet, ShareSheet, TipSheet, type SheetAction } from "./socialSheets";
 import { colors, fonts, radius } from "./theme";
 import { Button, Card, ErrorText, P, success, tap } from "./ui";
@@ -274,6 +275,7 @@ export function PostItem({ post, focus, last, onGone, me, modOf }: { post: Socia
   const [p, setP] = useState(post);
   const [sheet, setSheet] = useState<OpenSheet>(null);
   useEffect(() => setP(post), [post]);
+  const seen = useSeen(p.deleted ? undefined : p.id, !p.mine);
   if (p.deleted)
     return (
       <View style={{ paddingVertical: 14 }}>
@@ -369,7 +371,7 @@ export function PostItem({ post, focus, last, onGone, me, modOf }: { post: Socia
   ];
 
   return (
-    <Pressable onPress={() => !focus && openPost(p.id)} style={({ pressed }) => ({ paddingVertical: 12, opacity: pressed && !focus ? 0.85 : 1 })}>
+    <Pressable ref={seen} onPress={() => !focus && openPost(p.id)} style={({ pressed }) => ({ paddingVertical: 12, opacity: pressed && !focus ? 0.85 : 1 })}>
       {p.repostedBy ? (
         <Pressable onPress={() => openProfile(p.repostedBy!.handle)} style={{ flexDirection: "row", alignItems: "center", gap: 6, marginLeft: 28, marginBottom: 5 }}>
           <Ionicons name="repeat" size={13} color={colors.fg3} />
@@ -437,6 +439,10 @@ export function PostItem({ post, focus, last, onGone, me, modOf }: { post: Socia
             <Action icon="chatbubble-outline" count={p.replyCount} onPress={() => (focus ? compose({ reply: p.id }) : openPost(p.id))} label="Comment" />
             <Action icon="repeat" count={p.repostCount} on={p.repostedByMe} onPress={() => setSheet("repost")} label="Repost or quote" />
             <Action icon={p.likedByMe ? "heart" : "heart-outline"} count={p.likeCount} on={p.likedByMe} onPress={() => void toggle("like")} label={p.likedByMe ? "Unlike" : "Like"} />
+            <View accessibilityLabel={`${p.viewCount ?? 0} views`} style={{ flexDirection: "row", alignItems: "center", gap: 5, paddingVertical: 6, paddingRight: 8 }}>
+              <Ionicons name="eye-outline" size={17} color={colors.fg3} />
+              <Text style={{ color: colors.fg3, fontFamily: fonts.textSemi, fontSize: 12.5, minWidth: 14 }}>{p.viewCount ? compact(p.viewCount) : ""}</Text>
+            </View>
             <Action icon="cash-outline" on={(p.tipUsd ?? 0) > 0} text={(p.tipUsd ?? 0) > 0 ? money(p.tipUsd!) : ""} disabled={p.mine} onPress={() => setSheet("tip")} label="Tip" />
             <Action icon={p.bookmarkedByMe ? "bookmark" : "bookmark-outline"} on={p.bookmarkedByMe} onPress={() => void toggle("bookmark")} label={p.bookmarkedByMe ? "Remove bookmark" : "Bookmark"} />
           </View>
