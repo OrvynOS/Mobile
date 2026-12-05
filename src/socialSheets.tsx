@@ -51,7 +51,7 @@ export function ActionSheet({ actions, onClose }: { actions: SheetAction[]; onCl
               setTimeout(a.onPress, 220);
             }}
             accessibilityRole="button"
-            style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: 14, height: 52, borderTopWidth: i ? 1 : 0, borderColor: colors.line, opacity: pressed ? 0.6 : 1 })}
+            style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: 14, height: 52, opacity: pressed ? 0.6 : 1 })}
           >
             <Ionicons name={a.icon} size={20} color={a.danger ? colors.down : colors.fg} />
             <Text style={{ color: a.danger ? colors.down : colors.fg, fontFamily: fonts.textBold, fontSize: 15.5 }}>{a.label}</Text>

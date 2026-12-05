@@ -20,7 +20,7 @@ function Bubble({ m, seen, onLong }: { m: Message; seen: boolean; onLong: () => 
   const meta = m.meta ?? {};
   if (m.deleted)
     return (
-      <View style={{ alignSelf: mine ? "flex-end" : "flex-start", borderWidth: 1, borderColor: colors.line, borderRadius: 18, paddingHorizontal: 12, paddingVertical: 8, marginVertical: 2 }}>
+      <View style={{ alignSelf: mine ? "flex-end" : "flex-start", backgroundColor: colors.card2, borderRadius: 18, paddingHorizontal: 12, paddingVertical: 8, marginVertical: 2 }}>
         <Text style={{ color: colors.fg3, fontFamily: fonts.text, fontStyle: "italic", fontSize: 14 }}>Message deleted</Text>
       </View>
     );
@@ -244,7 +244,7 @@ export default function Thread() {
               </View>
             </View>
           ) : null}
-          <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 8, padding: 10, paddingBottom: Platform.OS === "ios" ? 28 : 12, borderTopWidth: 1, borderColor: colors.line, backgroundColor: colors.bg }}>
+          <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 8, padding: 10, paddingBottom: Platform.OS === "ios" ? 28 : 12, backgroundColor: colors.bg }}>
             <Pressable onPress={() => void pickImage()} hitSlop={8} accessibilityLabel="Add a photo" style={{ height: 42, justifyContent: "center" }}>
               <Ionicons name="image-outline" size={24} color={colors.accent} />
             </Pressable>

@@ -109,7 +109,7 @@ export default function Messages() {
       {list && list.length > 0 ? (
         <Card style={{ paddingVertical: 2 }}>
           {list.map((c, i) => (
-            <Pressable key={c.id} onPress={() => openConversation(c.id)} style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, borderTopWidth: i ? 1 : 0, borderColor: colors.line, opacity: pressed ? 0.7 : 1 })}>
+            <Pressable key={c.id} onPress={() => openConversation(c.id)} style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, opacity: pressed ? 0.7 : 1 })}>
               <SocialAvatar a={c.with} size={46} />
               <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>

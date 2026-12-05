@@ -95,7 +95,7 @@ export default function Settings() {
             ) : (
               <Card style={{ paddingVertical: 2 }}>
                 {blocked.data.profiles.map((b, i) => (
-                  <View key={b.handle} style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderColor: colors.line }}>
+                  <View key={b.handle} style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10 }}>
                     <SocialAvatar a={b} size={34} />
                     <View style={{ flex: 1 }}>
                       <Text style={{ color: colors.fg, fontFamily: fonts.textBold, fontSize: 14.5 }}>{b.name}</Text>

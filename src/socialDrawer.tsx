@@ -45,12 +45,10 @@ export function MeDrawer({ me, open, onClose }: { me: SocialProfile; open: boole
           left: 0,
           width: WIDTH,
           maxWidth: "84%",
-          backgroundColor: colors.bg,
+          backgroundColor: colors.card,
           paddingTop: insets.top + 16,
           paddingBottom: insets.bottom + 16,
           paddingHorizontal: 16,
-          borderRightWidth: 1,
-          borderRightColor: colors.line,
           transform: [{ translateX: x.interpolate({ inputRange: [0, 1], outputRange: [-WIDTH - 20, 0] }) }],
         }}
         accessibilityViewIsModal
@@ -71,7 +69,7 @@ export function MeDrawer({ me, open, onClose }: { me: SocialProfile; open: boole
             @{me.handle}
           </Text>
         </Pressable>
-        <View style={{ flexDirection: "row", gap: 16, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: colors.line }}>
+        <View style={{ flexDirection: "row", gap: 16, paddingVertical: 12 }}>
           {(
             [
               ["following", me.following, "Following"],

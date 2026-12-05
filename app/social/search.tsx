@@ -64,7 +64,7 @@ export default function Search() {
           <Section title="Trending">
             <Card style={{ paddingVertical: 2 }}>
               {trending.data.tags.map((t, i) => (
-                <Pressable key={t.tag} onPress={() => openTag(t.tag)} style={{ paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderColor: colors.line }}>
+                <Pressable key={t.tag} onPress={() => openTag(t.tag)} style={{ paddingVertical: 10 }}>
                   <Text style={{ color: colors.fg, fontFamily: fonts.textBold, fontSize: 15 }}>#{t.tag}</Text>
                   <Text style={{ color: colors.fg3, fontFamily: fonts.text, fontSize: 13 }}>
                     {t.posts} {t.posts === 1 ? "post" : "posts"} · {t.people} {t.people === 1 ? "person" : "people"}
@@ -104,7 +104,7 @@ export default function Search() {
             <Section title="Communities">
               <Card style={{ paddingVertical: 2 }}>
                 {r.communities.map((c, i) => (
-                  <Pressable key={c.slug} onPress={() => openCommunity(c.slug)} style={{ paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderColor: colors.line }}>
+                  <Pressable key={c.slug} onPress={() => openCommunity(c.slug)} style={{ paddingVertical: 10 }}>
                     <Text style={{ color: colors.fg, fontFamily: fonts.textBold, fontSize: 15 }}>{c.name}</Text>
                     <Text style={{ color: colors.fg3, fontFamily: fonts.text, fontSize: 13 }}>{c.memberCount} members</Text>
                   </Pressable>

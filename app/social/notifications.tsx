@@ -49,7 +49,7 @@ export default function Notifications() {
               <Pressable
                 key={n.id}
                 onPress={() => router.push(trading ? (n.detail?.what === "copied-post" && typeof n.detail?.postId === "string" ? `/social/post/${n.detail.postId}` : "/social/copies") : n.kind === "follow" || !n.post ? `/social/u/${n.actor.handle}` : `/social/post/${n.post.id}`)}
-                style={{ flexDirection: "row", gap: 12, paddingVertical: 12, borderTopWidth: i ? 1 : 0, borderColor: colors.line, opacity: n.read ? 0.85 : 1 }}
+                style={{ flexDirection: "row", gap: 12, paddingVertical: 12, opacity: n.read ? 0.85 : 1 }}
               >
                 <Ionicons name={w.icon} size={20} color={colors.accent} style={{ width: 24, marginTop: 8 }} />
                 <View style={{ flex: 1, gap: 6, minWidth: 0 }}>

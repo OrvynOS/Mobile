@@ -29,7 +29,7 @@ function Summary({ post, cached }: { post: SocialPost; cached: string | null }) 
   }
   if (!open)
     return (
-      <Pressable onPress={() => void run()} style={{ flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", height: 36, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: colors.line2 }}>
+      <Pressable onPress={() => void run()} style={{ flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", height: 36, paddingHorizontal: 14, borderRadius: 999, backgroundColor: colors.card2 }}>
         <Ionicons name="sparkles" size={14} color={colors.accent} />
         <Text style={{ color: colors.fg, fontFamily: fonts.textBold, fontSize: 13.5 }}>Summarize the {post.replyCount} comments</Text>
       </Pressable>

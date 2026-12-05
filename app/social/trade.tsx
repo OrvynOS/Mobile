@@ -212,7 +212,7 @@ export default function Trade() {
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
         {markets.map((mk) => (
           <Press key={mk.symbol} onPress={() => setSymbol(mk.symbol)}>
-            <View style={{ paddingHorizontal: 10, paddingVertical: 6, borderRadius: 12, backgroundColor: colors.card, borderWidth: 1.5, borderColor: mk.symbol === symbol ? colors.accent : "transparent" }}>
+            <View style={{ paddingHorizontal: 10, paddingVertical: 6, borderRadius: 12, backgroundColor: mk.symbol === symbol ? colors.accentSoft : colors.card }}>
               <Text style={{ color: colors.fg, fontFamily: fonts.textBold, fontSize: 13 }}>{base(mk.symbol)}</Text>
               <Text style={{ color: toneColor(mk.changePct), fontFamily: fonts.monoBold, fontSize: 11 }}>{pct(mk.changePct)}</Text>
             </View>

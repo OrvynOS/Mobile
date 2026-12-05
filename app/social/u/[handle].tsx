@@ -200,7 +200,7 @@ function Pill({ label, icon, accent, onPress }: { label: string; icon: IconName;
 function RoundButton({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
   return (
     <Press onPress={onPress}>
-      <View accessibilityLabel={label} style={{ width: 38, height: 38, borderRadius: 19, borderWidth: 1, borderColor: colors.line2, alignItems: "center", justifyContent: "center" }}>
+      <View accessibilityLabel={label} style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: colors.card2, alignItems: "center", justifyContent: "center" }}>
         <Ionicons name={icon} size={18} color={colors.fg} />
       </View>
     </Press>

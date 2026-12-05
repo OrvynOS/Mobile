@@ -133,7 +133,7 @@ function Media({ post }: { post: SocialPost }) {
   const n = urls.length;
   return (
     <>
-      <View style={{ marginTop: 8, borderRadius: radius.md, overflow: "hidden", borderWidth: 1, borderColor: colors.line }}>
+      <View style={{ marginTop: 8, borderRadius: radius.md, overflow: "hidden", backgroundColor: colors.card2 }}>
         {video ? (
           veil ? <View style={{ width: "100%", aspectRatio: 16 / 9, backgroundColor: "#000" }} /> : <Video url={video.url} />
         ) : (
@@ -202,7 +202,7 @@ function PollView({ p, onChange }: { p: SocialPost; onChange: (p: SocialPost) =>
             </View>
           </View>
         ) : (
-          <Pressable key={i} onPress={() => void vote(i)} style={{ height: 38, borderRadius: 999, borderWidth: 1.5, borderColor: colors.accent, alignItems: "center", justifyContent: "center" }}>
+          <Pressable key={i} onPress={() => void vote(i)} style={{ height: 38, borderRadius: 999, backgroundColor: colors.accentSoft, alignItems: "center", justifyContent: "center" }}>
             <Text style={{ color: colors.accent, fontFamily: fonts.textBold, fontSize: 14 }}>{o.text}</Text>
           </Pressable>
         ),
@@ -218,7 +218,7 @@ function PollView({ p, onChange }: { p: SocialPost; onChange: (p: SocialPost) =>
 export function EmbedCard({ e }: { e: Embed }) {
   if (e.type === "link")
     return (
-      <Pressable onPress={() => Linking.openURL(e.url)} style={{ marginTop: 8, borderRadius: radius.md, overflow: "hidden", borderWidth: 1, borderColor: colors.line2 }}>
+      <Pressable onPress={() => Linking.openURL(e.url)} style={{ marginTop: 8, borderRadius: radius.md, overflow: "hidden", backgroundColor: colors.card2 }}>
         {e.image ? <Image source={{ uri: e.image }} style={{ width: "100%", aspectRatio: 1.91, backgroundColor: colors.card2 }} /> : null}
         <View style={{ padding: 10, gap: 2 }}>
           <Text style={{ color: colors.fg3, fontFamily: fonts.text, fontSize: 12 }}>{e.site}</Text>
@@ -231,7 +231,7 @@ export function EmbedCard({ e }: { e: Embed }) {
   const title = e.type === "agent" ? e.name : e.title;
   const detail = e.type === "agent" ? (e.offer ? `${e.offer.title} · ${money(e.offer.priceUsd)} · ${e.jobsDone} jobs done` : `${e.jobsDone} jobs done`) : e.type === "listing" ? `${e.category.replace(/-/g, " ")} · ${money(e.priceUsd)}` : e.description;
   return (
-    <View style={{ marginTop: 8, borderRadius: radius.md, overflow: "hidden", borderWidth: 1, borderColor: colors.line2, backgroundColor: colors.accentSoft }}>
+    <View style={{ marginTop: 8, borderRadius: radius.md, overflow: "hidden", backgroundColor: colors.accentSoft }}>
       {e.type === "game" ? <Image source={{ uri: e.image }} style={{ width: "100%", aspectRatio: 2.4 }} /> : null}
       <View style={{ flexDirection: "row", alignItems: "center", gap: 10, padding: 10 }}>
         <View style={{ flex: 1, gap: 2 }}>
@@ -248,7 +248,7 @@ export function EmbedCard({ e }: { e: Embed }) {
 /** A quoted post, inside another. */
 function Quoted({ q }: { q: SocialPost }) {
   return (
-    <Pressable onPress={() => openPost(q.id)} style={{ marginTop: 8, borderWidth: 1, borderColor: colors.line2, borderRadius: radius.md, padding: 10, gap: 5 }}>
+    <Pressable onPress={() => openPost(q.id)} style={{ marginTop: 8, backgroundColor: colors.card2, borderRadius: radius.md, padding: 10, gap: 5 }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
         <SocialAvatar a={q.author} size={18} />
         <Text style={{ color: colors.fg, fontFamily: fonts.textBold, fontSize: 13, flexShrink: 1 }} numberOfLines={1}>
@@ -276,7 +276,7 @@ export function PostItem({ post, focus, last, onGone, me, modOf }: { post: Socia
   useEffect(() => setP(post), [post]);
   if (p.deleted)
     return (
-      <View style={{ paddingVertical: 14, borderBottomWidth: last ? 0 : 1, borderColor: colors.line }}>
+      <View style={{ paddingVertical: 14 }}>
         <P faint>{p.hidden ? `This post was removed by ${p.hiddenBy ?? "moderators"}.` : "This post was deleted."}</P>
       </View>
     );
@@ -369,7 +369,7 @@ export function PostItem({ post, focus, last, onGone, me, modOf }: { post: Socia
   ];
 
   return (
-    <Pressable onPress={() => !focus && openPost(p.id)} style={({ pressed }) => ({ paddingVertical: 12, borderBottomWidth: last ? 0 : 1, borderColor: colors.line, opacity: pressed && !focus ? 0.85 : 1 })}>
+    <Pressable onPress={() => !focus && openPost(p.id)} style={({ pressed }) => ({ paddingVertical: 12, opacity: pressed && !focus ? 0.85 : 1 })}>
       {p.repostedBy ? (
         <Pressable onPress={() => openProfile(p.repostedBy!.handle)} style={{ flexDirection: "row", alignItems: "center", gap: 6, marginLeft: 28, marginBottom: 5 }}>
           <Ionicons name="repeat" size={13} color={colors.fg3} />
@@ -546,7 +546,7 @@ export function ProfileRow({ p: initial, last }: { p: SocialProfile; last?: bool
     }
   }
   return (
-    <Pressable onPress={() => openProfile(p.handle)} style={({ pressed }) => ({ flexDirection: "row", gap: 10, paddingVertical: 11, borderBottomWidth: last ? 0 : 1, borderColor: colors.line, opacity: pressed ? 0.85 : 1 })}>
+    <Pressable onPress={() => openProfile(p.handle)} style={({ pressed }) => ({ flexDirection: "row", gap: 10, paddingVertical: 11, opacity: pressed ? 0.85 : 1 })}>
       <SocialAvatar a={p} size={42} />
       <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
@@ -750,7 +750,7 @@ export function SocialComposer({
         </View>
       ) : null}
       {poll ? (
-        <View style={{ marginTop: 10, marginLeft: 46, gap: 6, padding: 10, borderRadius: 14, borderWidth: 1, borderColor: colors.line2 }}>
+        <View style={{ marginTop: 10, marginLeft: 46, gap: 6, padding: 10, borderRadius: 14, backgroundColor: colors.card2 }}>
           {poll.options.map((o, i) => (
             <View key={i} style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
               <TextInput value={o} maxLength={40} onChangeText={(v) => setPoll({ ...poll, options: poll.options.map((x, j) => (j === i ? v : x)) })} placeholder={`Option ${i + 1}${i > 1 ? " (optional)" : ""}`} placeholderTextColor={colors.fg3} style={{ flex: 1, height: 40, borderRadius: 10, backgroundColor: colors.card2, color: colors.fg, fontFamily: fonts.text, fontSize: 14, paddingHorizontal: 10 }} />
@@ -786,7 +786,7 @@ export function SocialComposer({
       ) : null}
       {media.find((i) => i.failed) ? <ErrorText>{media.find((i) => i.failed)!.failed}</ErrorText> : null}
       {error ? <ErrorText>{error}</ErrorText> : null}
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 10, paddingTop: 10, borderTopWidth: 1, borderColor: colors.line }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 10, paddingTop: 10 }}>
         {!edit ? tool("image-outline", "Add photos or a video", pick, media.length >= MAX_IMAGES || video || Boolean(poll)) : null}
         {full ? tool("stats-chart-outline", "Add a poll", () => setPoll({ options: ["", ""], minutes: 24 * 60 }), media.length > 0 || Boolean(poll)) : null}
         {full ? tool("time-outline", "Schedule", () => setPicking("when"), false, Boolean(schedule)) : null}

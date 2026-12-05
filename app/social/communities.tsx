@@ -144,7 +144,7 @@ export default function Communities() {
       {list && list.length > 0 ? (
         <Card style={{ paddingVertical: 2 }}>
           {list.map((c, i) => (
-            <Pressable key={c.slug} onPress={() => openCommunity(c.slug)} style={({ pressed }) => ({ flexDirection: "row", gap: 12, paddingVertical: 12, borderTopWidth: i ? 1 : 0, borderColor: colors.line, opacity: pressed ? 0.7 : 1 })}>
+            <Pressable key={c.slug} onPress={() => openCommunity(c.slug)} style={({ pressed }) => ({ flexDirection: "row", gap: 12, paddingVertical: 12, opacity: pressed ? 0.7 : 1 })}>
               <CommunityMark c={c} />
               <View style={{ flex: 1, gap: 2 }}>
                 <Text style={{ color: colors.fg, fontFamily: fonts.textBold, fontSize: 15 }}>{c.name}</Text>

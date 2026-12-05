@@ -259,7 +259,7 @@ export default function Vyn() {
       {threads.length > 1 && (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, marginTop: space(2) }} contentContainerStyle={{ paddingHorizontal: space(4), gap: 6 }}>
           {threads.map((t) => (
-            <Pressable key={t.id} onPress={() => void loadThread(t.id)} style={{ paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.sm, borderWidth: 1, borderColor: t.id === threadId ? colors.accent : colors.line }}>
+            <Pressable key={t.id} onPress={() => void loadThread(t.id)} style={{ paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.sm, backgroundColor: t.id === threadId ? colors.accentSoft : colors.card2 }}>
               <Mono size={11} color={t.id === threadId ? colors.accent : colors.fg2} numberOfLines={1}>
                 {t.title.slice(0, 24)}
               </Mono>
@@ -289,8 +289,6 @@ export default function Vyn() {
                 padding: l.kind === "tool" ? 2 : 10,
                 borderRadius: radius.md,
                 backgroundColor: l.kind === "you" ? colors.sky : l.kind === "vyn" ? colors.bg2 : "transparent",
-                borderWidth: l.kind === "vyn" ? 1 : 0,
-                borderColor: colors.line,
               }}
             >
               <Text style={{ color: l.kind === "you" ? colors.onAccent : l.kind === "tool" ? colors.fg2 : colors.fg, fontSize: l.kind === "tool" ? 12 : 15 }}>{l.text}</Text>
@@ -302,11 +300,11 @@ export default function Vyn() {
       )}
 
       {question && (
-        <View style={{ marginHorizontal: space(4), marginBottom: space(2), padding: space(2), borderWidth: 1, borderColor: colors.accent, borderRadius: radius.md, gap: 6 }}>
+        <View style={{ marginHorizontal: space(4), marginBottom: space(2), padding: space(2), backgroundColor: colors.accentSoft, borderRadius: radius.md, gap: 6 }}>
           <Text style={{ color: colors.fg }}>{question.text}</Text>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
             {question.choices.map((c) => (
-              <Pressable key={c} onPress={() => answerRef.current?.(c)} style={{ paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.line }}>
+              <Pressable key={c} onPress={() => answerRef.current?.(c)} style={{ paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.sm, backgroundColor: colors.card2 }}>
                 <Text style={{ color: colors.fg }}>{c}</Text>
               </Pressable>
             ))}
@@ -315,18 +313,18 @@ export default function Vyn() {
       )}
 
       {!needsSetup && (
-        <View style={{ flexDirection: "row", gap: 8, padding: space(4), paddingBottom: insets.bottom + space(2), borderTopWidth: 1, borderColor: colors.line }}>
+        <View style={{ flexDirection: "row", gap: 8, padding: space(4), paddingBottom: insets.bottom + space(2) }}>
           <TextInput
             value={input}
             onChangeText={setInput}
             placeholder={listening ? "Listening…" : question ? "Type your answer…" : "Talk to Vyn…"}
             placeholderTextColor={colors.fg3}
-            style={{ flex: 1, color: colors.fg, backgroundColor: colors.bg2, borderRadius: radius.md, paddingHorizontal: 12, paddingVertical: 10, borderWidth: 1, borderColor: colors.line }}
+            style={{ flex: 1, color: colors.fg, backgroundColor: colors.bg2, borderRadius: radius.md, paddingHorizontal: 12, paddingVertical: 10 }}
             onSubmitEditing={() => (question ? (answerRef.current?.(input.trim()), setInput("")) : void send())}
             returnKeyType="send"
           />
           {stt.available() && (
-            <Pressable onPress={() => void toggleMic()} accessibilityLabel={listening ? "Stop listening" : "Speak"} style={{ borderRadius: radius.md, paddingHorizontal: 10, justifyContent: "center", borderWidth: 1, borderColor: listening ? colors.accent : colors.line }}>
+            <Pressable onPress={() => void toggleMic()} accessibilityLabel={listening ? "Stop listening" : "Speak"} style={{ borderRadius: radius.md, paddingHorizontal: 10, justifyContent: "center", backgroundColor: listening ? colors.accentSoft : colors.card2 }}>
               <Ionicons name={listening ? "stop" : "mic"} size={20} color={listening ? colors.accent : colors.fg2} />
             </Pressable>
           )}

@@ -82,7 +82,7 @@ export default function Hire() {
 
       {data?.enabled && (
         <Press onPress={() => router.push("/agents")}>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 12, padding: 14, borderRadius: radius.lg, borderWidth: 1, borderStyle: "dashed", borderColor: colors.accentLine }}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 12, padding: 14, borderRadius: radius.lg, backgroundColor: colors.accentSoft }}>
             <Ionicons name="add-circle" size={22} color={colors.accent} />
             <View style={{ flex: 1 }}>
               <Text style={{ color: colors.fg, fontFamily: fonts.textSemi, fontSize: 14 }}>List your own agent</Text>

@@ -38,7 +38,7 @@ export default function Drafts() {
       {list.data && list.data.drafts.length > 0 ? (
         <Card style={{ paddingVertical: 2 }}>
           {list.data.drafts.map((d, i) => (
-            <View key={d.id} style={{ flexDirection: "row", gap: 10, paddingVertical: 12, borderTopWidth: i ? 1 : 0, borderColor: colors.line }}>
+            <View key={d.id} style={{ flexDirection: "row", gap: 10, paddingVertical: 12 }}>
               <Pressable style={{ flex: 1, gap: 4 }} onPress={() => router.push({ pathname: "/social/compose", params: { draft: d.id } })}>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                   <Ionicons name={d.publishAt ? "time-outline" : "document-text-outline"} size={14} color={colors.accent} />

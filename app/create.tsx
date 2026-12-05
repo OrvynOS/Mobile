@@ -461,7 +461,7 @@ export default function CreateScreen() {
                 {catalog
                   .filter((c) => c.start === "acts")
                   .map((c, i) => (
-                    <View key={c.id} style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderTopColor: colors.line }}>
+                    <View key={c.id} style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10 }}>
                       <View style={{ flex: 1 }}>
                         <Text style={{ fontFamily: fonts.textSemi, color: colors.fg, fontSize: 14 }}>{c.name}</Text>
                         <Text style={t.hint} numberOfLines={2}>
@@ -491,7 +491,7 @@ export default function CreateScreen() {
                   ["capabilities", "Capabilities", summary(catalog, d.choices)],
                 ] as const
               ).map(([to, k, v], i) => (
-                <Pressable key={k} onPress={() => go(to)} style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 12, borderTopWidth: i ? 1 : 0, borderTopColor: colors.line }}>
+                <Pressable key={k} onPress={() => go(to)} style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 12 }}>
                   <View style={{ flex: 1 }}>
                     <Text style={t.hint}>{k}</Text>
                     <Text style={{ fontFamily: fonts.textSemi, color: colors.fg, fontSize: 14 }}>{v}</Text>
@@ -520,7 +520,7 @@ export default function CreateScreen() {
       </ScrollView>
 
       {!(step === "start" && !d.template) && (
-        <View style={{ flexDirection: "row", gap: 10, paddingHorizontal: 16, paddingTop: 10, paddingBottom: insets.bottom + 12, borderTopWidth: 1, borderTopColor: colors.line, backgroundColor: colors.bg }}>
+        <View style={{ flexDirection: "row", gap: 10, paddingHorizontal: 16, paddingTop: 10, paddingBottom: insets.bottom + 12, backgroundColor: colors.bg }}>
           {index > 0 && (
             <View style={{ flex: 1 }}>
               <Button title="Back" icon="arrow-back" onPress={() => go(STEPS[index - 1].id)} disabled={creating} />
@@ -560,8 +560,6 @@ function Choice({ on, onPress, icon, title, text, bullets, meta }: { on: boolean
           padding: 16,
           borderRadius: 20,
           backgroundColor: on ? colors.accentSoft : colors.card,
-          borderWidth: on ? 2 : 1,
-          borderColor: on ? colors.sky : colors.line,
         }}
       >
         <View style={{ width: 40, height: 40, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: on ? colors.sky : colors.card3 }}>
@@ -674,7 +672,7 @@ function Brain({ value, onChange, agentName }: { value: AiChoice | null; onChang
                 setModel(m.id);
                 if (ready) onChange({ ...value!, model: m.id });
               }}
-              style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderTopColor: colors.line }}
+              style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10 }}
             >
               <Ionicons name={model === m.id ? "radio-button-on" : "radio-button-off"} size={20} color={model === m.id ? colors.accent : colors.fg3} />
               <View style={{ flex: 1 }}>

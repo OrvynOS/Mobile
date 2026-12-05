@@ -214,7 +214,7 @@ export default function Bank() {
             <Section title="Your money">
               <Card style={{ paddingVertical: 2 }}>
                 {held.map(({ chain, coin }, i) => (
-                  <View key={`${chain.key}-${coin.symbol}`} style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 11, borderTopWidth: i ? 1 : 0, borderColor: colors.line, opacity: coin.amount ? 1 : 0.6 }}>
+                  <View key={`${chain.key}-${coin.symbol}`} style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 11, opacity: coin.amount ? 1 : 0.6 }}>
                     {coinLogo(coin.symbol) ? <PlatformLogo id={coinLogo(coin.symbol)!} size={26} /> : <View style={{ width: 26 }} />}
                     <View style={{ flex: 1 }}>
                       <Text style={{ color: colors.fg, fontFamily: fonts.textBold, fontSize: 15 }}>{coin.symbol}</Text>

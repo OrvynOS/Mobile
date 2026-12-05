@@ -30,7 +30,7 @@ function Members({ slug, status, mod, owner, onChange }: { slug: string; status:
   return (
     <Card style={{ paddingVertical: 2 }}>
       {list.data.members.map((m, i) => (
-        <Pressable key={m.handle} onPress={() => (mod && m.role !== "owner" ? setPick(m) : openProfile(m.handle))} style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderColor: colors.line }}>
+        <Pressable key={m.handle} onPress={() => (mod && m.role !== "owner" ? setPick(m) : openProfile(m.handle))} style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10 }}>
           <SocialAvatar a={m} size={38} />
           <View style={{ flex: 1 }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
