@@ -458,7 +458,7 @@ export function Segmented<T extends string>({ value, options, onChange }: { valu
         return (
           <Pressable key={o.value} style={{ flex: 1 }} onPress={() => (tap(), onChange(o.value))}>
             <View style={[s.segment, active && s.segmentActive]}>
-              <Text style={{ color: active ? colors.onInverse : colors.fg2, fontFamily: fonts.textSemi, fontSize: 14 }}>
+              <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.78} style={{ color: active ? colors.onInverse : colors.fg2, fontFamily: fonts.textSemi, fontSize: 14 }}>
                 {o.label}
                 {o.count ? <Text style={{ color: active ? colors.onInverse : colors.accent }}> {o.count}</Text> : null}
               </Text>

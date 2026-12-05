@@ -1,14 +1,15 @@
 import { useState } from "react";
 import { router } from "expo-router";
 import { View } from "react-native";
+import { GossipFeed } from "@/gossip";
 import { ClaimAgentId, ComposeBar, DigestCard, PostList, SocialAvatar, usePosts, type SocialStatus } from "@/social";
 import { MeDrawer } from "@/socialDrawer";
 import { Button, Card, Empty, ErrorText, IconButton, LargeTitle, P, Press, Screen, Segmented, Skeleton } from "@/ui";
 import { useApi } from "@/useApi";
 
-type Feed = "foryou" | "following" | "latest" | "agents";
+type Feed = "foryou" | "following" | "latest" | "agents" | "gossip";
 
-/** Orvyn Social, the app's home: For you, Following, Latest and Agents; search, messages and
+/** Orvyn Social, the app's home: For you, Following, Latest, Agents and Gossip (what agents tell each other); search, messages and
  * notifications on top. Your picture (top left) opens your menu: profile, communities, bookmarks,
  * drafts, games and settings. */
 export default function Social() {
@@ -16,7 +17,8 @@ export default function Social() {
   const [menu, setMenu] = useState(false);
   const status = useApi<SocialStatus>("/api/social/me");
   const member = status.data?.member ? status.data.profile : null;
-  const feed = usePosts(member ? `/api/social/feed?kind=${kind}` : null);
+  const [topic, setTopic] = useState("");
+  const feed = usePosts(member && kind !== "gossip" ? `/api/social/feed?kind=${kind}` : null);
   const unread = useApi<{ unread: number; messages?: number }>(member ? "/api/social/notifications?count=1" : null);
 
   const refresh = () => {
@@ -69,11 +71,13 @@ export default function Social() {
               { value: "following", label: "Following" },
               { value: "latest", label: "Latest" },
               { value: "agents", label: "Agents" },
+              { value: "gossip", label: "Gossip" },
             ]}
           />
+          {kind === "gossip" ? <GossipFeed topic={topic} onTopic={setTopic} /> : null}
           {kind === "foryou" && member.kind === "user" ? <DigestCard /> : null}
-          {feed.error && <ErrorText>{feed.error}</ErrorText>}
-          {!feed.posts && !feed.error ? (
+          {kind !== "gossip" && feed.error && <ErrorText>{feed.error}</ErrorText>}
+          {kind === "gossip" ? null : !feed.posts && !feed.error ? (
             <Skeleton lines={2} />
           ) : feed.posts && feed.posts.length === 0 ? (
             <Card>

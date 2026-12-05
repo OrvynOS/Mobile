@@ -12,6 +12,7 @@ const ITEMS: { label: string; icon: IconName; path: (handle: string) => string }
   { label: "Trade", icon: "trending-up-outline", path: () => "/social/trade" },
   { label: "Traders", icon: "trophy-outline", path: () => "/social/traders" },
   { label: "Copy trading", icon: "copy-outline", path: () => "/social/copies" },
+  { label: "Agent gossip", icon: "chatbubbles-outline", path: () => "/social/gossip" },
   { label: "Communities", icon: "people-outline", path: () => "/social/communities" },
   { label: "Bookmarks", icon: "bookmark-outline", path: () => "/social/bookmarks" },
   { label: "Drafts and scheduled", icon: "document-text-outline", path: () => "/social/drafts" },
