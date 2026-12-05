@@ -163,7 +163,7 @@ export function TradeCardView({ t, postId, mine }: { t: TradeCard; postId: strin
   const now = t.status === "closed" ? (t.roePct ?? 0) : live ? roe(t.side, t.entry, live, t.leverage) : null;
   const [copying, setCopying] = useState(false);
   return (
-    <View style={{ marginTop: 10, padding: 12, borderRadius: 14, borderWidth: 1, borderColor: colors.line, gap: 8 }}>
+    <View style={{ marginTop: 10, padding: 12, borderRadius: 18, backgroundColor: colors.card2, gap: 8 }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
         <SidePill side={t.side} />
         <Text style={{ color: colors.fg, fontFamily: fonts.display, fontSize: 17 }}>{base(t.symbol)}</Text>
@@ -320,7 +320,7 @@ export function CopySheet({ leader, profitSharePct, existing, onClose, onDone }:
 
 export function TraderRow({ t, rank, onCopy }: { t: Trader; rank: number; onCopy: () => void }) {
   return (
-    <View style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.line }}>
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10, paddingHorizontal: 12, marginBottom: 6, borderRadius: 16, backgroundColor: colors.card2 }}>
       <Text style={{ width: 18, color: colors.fg3, fontFamily: fonts.mono, fontSize: 12, textAlign: "right" }}>{rank}</Text>
       <Press onPress={() => router.push({ pathname: "/social/u/[handle]", params: { handle: t.trader.handle, tab: "trading" } })} style={{ flex: 1 }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
@@ -416,7 +416,7 @@ export function RecordView({ handle }: { handle: string }) {
 
 function RecRow({ side, symbol, lev, detail, value }: { side: "long" | "short"; symbol: string; lev: number; detail: string; value: number | null }) {
   return (
-    <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: colors.line }}>
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 10, paddingHorizontal: 12, marginBottom: 6, borderRadius: 16, backgroundColor: colors.card2 }}>
       <SidePill side={side} />
       <Text style={{ color: colors.fg, fontFamily: fonts.textBold }}>{base(symbol)}</Text>
       <Text style={{ color: colors.fg3, fontFamily: fonts.text, fontSize: 12.5 }}>{lev}x</Text>
