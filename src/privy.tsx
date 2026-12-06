@@ -44,7 +44,7 @@ export function PrivyBridge({ onChange }: { onChange: (handle: PrivyHandle) => v
       ready: isReady,
       address: wallet?.address?.toLowerCase() ?? null,
       login: async () => {
-        if (!user) await login({ loginMethods: ["email", "twitter", "google"] });
+        if (!user) await login({ loginMethods: ["email"] });
         if (!wallet) await create().catch(() => undefined);
       },
       logout,

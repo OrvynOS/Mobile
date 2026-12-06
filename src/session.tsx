@@ -23,7 +23,7 @@ import { sendCalls, signTyped, type TypedData, type UnsignedCall } from "./evm";
 import type { PrivyHandle } from "./privy";
 import { registerForPush, unregisterPush } from "./push";
 
-type Method = "privy" | "wallet";
+type Method = "privy" | "wallet" | "agent-id";
 interface Stored {
   token: string;
   accountId: string;
@@ -39,6 +39,8 @@ interface SessionState {
   privyAvailable: boolean;
   signInWithPrivy: () => void;
   signInWithWallet: () => Promise<void>;
+  /** Signed in with a Binance Agent ID (its Agentic Wallet signed): keep the session the API gave. */
+  signedInWithAgentId: (accountId: string, token: string) => Promise<void>;
   signOut: () => Promise<void>;
   /** The embedded wallet, sending calls in-app (Orvyn wallet only), or null. */
   wallet: () => { address: string; sendCalls: (calls: UnsignedCall[], chainId?: number) => Promise<string[]>; signTypedData: (typed: TypedData) => Promise<string> } | null;
@@ -146,6 +148,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     });
   }, [privy]);
 
+  const signedInWithAgentId = useCallback(async (accountId: string, token: string) => {
+    setError(null);
+    await save({ token, accountId, method: "agent-id" });
+  }, [save]);
+
   const signInWithWallet = useCallback(async () => {
     setError(null);
     setBusy(true);
@@ -190,10 +197,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       privyAvailable: PRIVY_ENABLED,
       signInWithPrivy,
       signInWithWallet,
+      signedInWithAgentId,
       signOut,
       wallet,
     }),
-    [ready, session, busy, error, signInWithPrivy, signInWithWallet, signOut, wallet],
+    [ready, session, busy, error, signInWithPrivy, signInWithWallet, signedInWithAgentId, signOut, wallet],
   );
   return (
     <SessionContext.Provider value={value}>

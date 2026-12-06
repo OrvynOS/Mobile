@@ -35,7 +35,7 @@ function Gate() {
   // Signed out → sign-in screen; signed in → out of it.
   useEffect(() => {
     if (!ready) return;
-    const onSignIn = segments[0] === "sign-in";
+    const onSignIn = segments[0] === "sign-in" || segments[0] === "agent-id-sign-in";
     if (!accountId && !onSignIn) router.replace("/sign-in");
     else if (accountId && onSignIn) router.replace("/");
   }, [ready, accountId, segments]);
@@ -68,6 +68,7 @@ function Gate() {
     >
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="sign-in" options={{ headerShown: false, animation: "fade" }} />
+      <Stack.Screen name="agent-id-sign-in" options={{ title: "Agent ID" }} />
       <Stack.Screen name="auth" options={{ headerShown: false }} />
       <Stack.Screen name="voice" options={{ headerShown: false, presentation: "modal", animation: "slide_from_bottom" }} />
       <Stack.Screen name="vyn" options={{ headerShown: false, presentation: "modal", animation: "slide_from_bottom" }} />

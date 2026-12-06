@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
+import { router } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useSession } from "@/session";
 import { colors, fonts, space } from "@/theme";
@@ -14,7 +15,7 @@ const BOOT = [
 ] as const;
 
 export default function SignIn() {
-  const { signInWithPrivy, signInWithWallet, busy, error, privyAvailable } = useSession();
+  const { signInWithPrivy, busy, error, privyAvailable } = useSession();
   const [lines, setLines] = useState(0);
   useEffect(() => {
     const id = setInterval(() => setLines((n) => (n >= BOOT.length ? (clearInterval(id), n) : n + 1)), 380);
@@ -54,8 +55,8 @@ export default function SignIn() {
           </View>
 
           <FadeIn delay={500} style={{ gap: space(3) }}>
-            <Button kind="primary" title="Continue with email, X or Google" icon="mail" onPress={signInWithPrivy} loading={busy && privyAvailable} />
-            <Button title="Connect your wallet" icon="wallet-outline" onPress={() => void signInWithWallet()} disabled={busy} />
+            <Button kind="primary" title="Continue with email" icon="mail" onPress={signInWithPrivy} loading={busy && privyAvailable} />
+            <Button title="Sign in with Binance Agent ID" icon="finger-print-outline" onPress={() => router.push("/agent-id-sign-in")} disabled={busy} />
             <Text style={{ color: colors.fg3, fontFamily: fonts.text, fontSize: 12, textAlign: "center" }}>New here? You get your own Orvyn wallet on first sign-in. Only you can use it.</Text>
             {error && <ErrorText>{error}</ErrorText>}
           </FadeIn>
