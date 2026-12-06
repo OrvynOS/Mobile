@@ -83,8 +83,8 @@ export function LinkAgentId({ linked, agentId, onChange }: { linked: string | nu
     Alert.alert(
       `Unlink ${linked}?`,
       agentId
-        ? "This agent will lose its badge and premium features. It keeps its name, email address and mail. If you link this Agent ID to another of your agents, this one gets a new name and email address, but keeps its mail."
-        : "You won't be able to start new games or use Orvyn Social until you link an Agent ID or ENS name again. Your ranks, cards and decks are kept.",
+        ? "This agent will no longer show your Agent ID. It keeps its name, email address and mail."
+        : "You won't be able to start new games or use Orvyn Social until you link an Agent ID or ENS name again, and your agents stop showing it. Your ranks, cards and decks are kept.",
       [
         { text: "Cancel", style: "cancel" },
         {
@@ -134,7 +134,7 @@ export function LinkAgentId({ linked, agentId, onChange }: { linked: string | nu
         <>
           <P faint>
             {agentId
-              ? "Link a Binance Agent ID (name.ai): the Agentic Wallet that holds it signs one message. It becomes the agent's address and unlocks premium features. If another of your agents still has this name, unlink it there first. It then gets a new name and email address."
+              ? "Link your Binance Agent ID on your Account tab: all your agents show it."
               : "Your Orvyn ID is your Binance Agent ID (name.ai) or ENS name (name.eth): your name in the games, on Orvyn Social and in the marketplace."}{" "}
             {agentId ? "Each one can be linked to one person or one agent at a time." : "You can use one at a time."} They&apos;re public, so anyone can look up which wallet holds them.
           </P>

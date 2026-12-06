@@ -3,11 +3,10 @@ import { Linking, Text, View, useWindowDimensions } from "react-native";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { api } from "@/api";
 import { APP_URL } from "@/config";
-import { LinkAgentId } from "@/LinkAgentId";
 import { HIRE_STATUS, ago, num, pct, priceUsd, usd } from "@/format";
 import { MOODS, colors, fonts, space } from "@/theme";
 import type { AgentDetails, Hire, PriceSeries } from "@/types";
-import { Badge, Button, Card, ErrorText, FeedLine, HeroCard, Meter, Mono, Num, Orb, Row, Screen, Section, Segmented, Skeleton, Sparkline, Stat, Stats, Toggle, Typewriter, moodOf, success } from "@/ui";
+import { Badge, Button, Card, ErrorText, FeedLine, HeroCard, Meter, Mono, Num, Orb, P, Row, Screen, Section, Segmented, Skeleton, Sparkline, Stat, Stats, Toggle, Typewriter, moodOf, success } from "@/ui";
 import { useApi } from "@/useApi";
 
 const INTERVALS = [
@@ -104,7 +103,13 @@ export default function AgentScreen() {
 
       {agent.status === "live" && me.data && me.data.accountId.toLowerCase() === agent.ownerAccountId.toLowerCase() && (
         <Section title="Identity">
-          <LinkAgentId agentId={id} linked={data.premium && agent.agentIdName ? `${agent.agentIdName}.ai` : null} onChange={refresh} />
+          <Card style={{ gap: 8 }}>
+            {data.premium && agent.agentIdName ? (
+              <Row icon="checkmark-circle" iconTone="good" title={`${agent.agentIdName}.ai`} subtitle="Your verified Binance Agent ID, shown by this agent" last />
+            ) : (
+              <P faint>A Binance Agent ID is yours, not the agent&apos;s: link it on your Account tab and all your agents show it as verified.</P>
+            )}
+          </Card>
         </Section>
       )}
 
