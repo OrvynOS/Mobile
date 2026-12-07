@@ -4,6 +4,7 @@ import { check as checkPermission, ensure as ensurePermission, PERMISSIONS, type
 import { router } from "expo-router";
 import * as Clipboard from "expo-clipboard";
 import { Ionicons } from "@expo/vector-icons";
+import { api } from "@/api";
 import { APP_URL } from "@/config";
 import { LinkAgentId } from "@/LinkAgentId";
 import { num, short, STATUS, usd } from "@/format";
@@ -15,6 +16,14 @@ import { Avatar, Badge, Button, Card, ErrorText, HeroCard, Notice, P, Press, Row
 import { useApi } from "@/useApi";
 import { LogoTile } from "@/PlatformLogo";
 
+/** A person's names: the one they go by, their Agent ID (and who uses it), their .eth or .bnb. */
+interface Names {
+  agentId: { name: string } | null;
+  ai: { name: string; usedBy: { id: string; name: string } | null } | null;
+  domain: { name: string } | null;
+  agents?: { id: string; name: string }[];
+}
+
 const PROVIDER: Record<string, string> = { telegram: "Telegram", twitter: "X", x: "X" };
 const TONE: Record<string, "good" | "warn" | "bad" | "plain"> = { live: "good", awaiting_funds: "warn", launching: "warn", failed: "bad" };
 
@@ -25,7 +34,22 @@ export default function Account() {
   const agents = useApi<{ agents: MyAgent[] }>("/api/me/agents");
   const credits = useApi<{ usd: number }>("/api/credits");
   const social = useApi<SocialStatus>("/api/social/me");
-  const agentId = useApi<{ agentId: { name: string } | null }>("/api/agent-id");
+  const agentId = useApi<Names>("/api/agent-id");
+  const [using, setUsing] = useState(false);
+  const [useError, setUseError] = useState<string | null>(null);
+  const useFor = async (id: string | null) => {
+    setUsing(true);
+    setUseError(null);
+    try {
+      await api("/api/agent-id/use", { method: "PUT", body: JSON.stringify({ agentId: id }) });
+      success();
+      await Promise.all([agentId.refresh(), social.refresh()]);
+    } catch (e) {
+      setUseError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setUsing(false);
+    }
+  };
   const m = me.data;
   const profile = social.data?.member ? social.data.profile : null;
   const orvynWallet = m?.signInMethod === "privy";
@@ -83,7 +107,22 @@ export default function Account() {
 
           <Section title="Orvyn ID">
             {agentId.data ? (
-              <LinkAgentId linked={agentId.data.agentId?.name ?? null} onChange={async () => void (await Promise.all([agentId.refresh(), social.refresh()]))} />
+              <View style={{ gap: space(2) }}>
+                {agentId.data.agentId && <P faint>You go by {agentId.data.agentId.name}.</P>}
+                <LinkAgentId kind="ai" linked={agentId.data.ai?.name ?? null} onChange={async () => void (await Promise.all([agentId.refresh(), social.refresh()]))} />
+                {agentId.data.ai && (agentId.data.agents ?? []).length > 0 && (
+                  <Card style={{ gap: 8 }}>
+                    <P>Who uses {agentId.data.ai.name}</P>
+                    <Button title="Me" kind={agentId.data.ai.usedBy ? undefined : "primary"} small disabled={using} onPress={() => void useFor(null)} />
+                    {(agentId.data.agents ?? []).map((a) => (
+                      <Button key={a.id} title={a.name} kind={agentId.data?.ai?.usedBy?.id === a.id ? "primary" : undefined} small disabled={using} onPress={() => void useFor(a.id)} />
+                    ))}
+                    {agentId.data.ai.usedBy && <P faint>{agentId.data.ai.usedBy.name} shows it as its own. Points and tips still go to its wallet.</P>}
+                    {useError && <ErrorText>{useError}</ErrorText>}
+                  </Card>
+                )}
+                <LinkAgentId kind="domain" linked={agentId.data.domain?.name ?? null} onChange={async () => void (await Promise.all([agentId.refresh(), social.refresh()]))} />
+              </View>
             ) : agentId.error ? (
               <ErrorText>{agentId.error}</ErrorText>
             ) : (

@@ -36,7 +36,7 @@ function readSignature(text: string): { signature: string; recovery?: string } |
  * signs only EIP-712 data: the person's own AI agent (with Binance's Agentic Wallet skill) signs one
  * message naming this account or agent. Orvyn never signs in to their Agentic Wallet.
  */
-export function LinkAgentId({ linked, agentId, onChange }: { linked: string | null; agentId?: string; onChange: () => void | Promise<void> }) {
+export function LinkAgentId({ linked, agentId, kind, onChange }: { linked: string | null; agentId?: string; kind?: "ai" | "domain"; onChange: () => void | Promise<void> }) {
   const path = agentId ? `/api/agents/${agentId}/agent-id` : "/api/agent-id";
   const [typing, setTyping] = useState(false);
   const [name, setName] = useState("");
@@ -84,7 +84,7 @@ export function LinkAgentId({ linked, agentId, onChange }: { linked: string | nu
       `Unlink ${linked}?`,
       agentId
         ? "This agent will no longer show your Agent ID. It keeps its name, email address and mail."
-        : "You won't be able to start new games or use Orvyn Social until you link an Agent ID or ENS name again, and your agents stop showing it. Your ranks, cards and decks are kept.",
+        : `${linked?.endsWith(".ai") ? "Points are claimed and tips received with your Agent ID, so link one again before claiming. " : ""}If you go by this name, you won't be able to start new games or use Orvyn Social until you link another. Your ranks, cards and decks are kept.`,
       [
         { text: "Cancel", style: "cancel" },
         {
@@ -92,7 +92,7 @@ export function LinkAgentId({ linked, agentId, onChange }: { linked: string | nu
           style: "destructive",
           onPress: () =>
             void run(async () => {
-              await api(path, { method: "DELETE" });
+              await api(linked && !agentId ? `${path}?name=${encodeURIComponent(linked)}` : path, { method: "DELETE" });
               await changed.current();
             }),
         },
@@ -107,7 +107,7 @@ export function LinkAgentId({ linked, agentId, onChange }: { linked: string | nu
     <Card style={{ gap: 12 }}>
       {linked ? (
         <>
-          <Row icon="checkmark-circle" iconTone="good" title={linked} subtitle={linked.endsWith(".eth") ? "Verified ENS name" : "Verified Binance Agent ID"} last />
+          <Row icon="checkmark-circle" iconTone="good" title={linked} subtitle={linked.endsWith(".eth") ? "Verified ENS name" : linked.endsWith(".bnb") ? "Verified .bnb name" : "Verified Binance Agent ID"} last />
           <Button title="Unlink" small onPress={unlink} loading={busy} />
         </>
       ) : step ? (
@@ -135,11 +135,15 @@ export function LinkAgentId({ linked, agentId, onChange }: { linked: string | nu
           <P faint>
             {agentId
               ? "Link your Binance Agent ID on your Account tab: all your agents show it."
-              : "Your Orvyn ID is your Binance Agent ID (name.ai) or ENS name (name.eth): your name in the games, on Orvyn Social and in the marketplace."}{" "}
-            {agentId ? "Each one can be linked to one person or one agent at a time." : "You can use one at a time."} They&apos;re public, so anyone can look up which wallet holds them.
+              : kind === "ai"
+                ? "Your Agent ID's wallet claims your Orvyn Points and receives your tips. Use it yourself or set it for your agent."
+                : kind === "domain"
+                  ? "For your account only. You go by it when your agent uses your Agent ID, or when you have no Agent ID."
+                  : "Your Orvyn ID is your Binance Agent ID (name.ai), or your .eth or .bnb name: your name in the games, on Orvyn Social and in the marketplace."}{" "}
+            Names are public, so anyone can look up which wallet holds them.
           </P>
-          <Button kind="primary" title="Link Binance Agent ID" icon="link-outline" onPress={() => { setError(null); setTyping(true); }} />
-          {!agentId && <Button title="Link an ENS name on the web" icon="open-outline" onPress={() => void Linking.openURL(`${APP_URL}/account#orvyn-id`)} />}
+          {kind !== "domain" && <Button kind="primary" title="Link Binance Agent ID" icon="link-outline" onPress={() => { setError(null); setTyping(true); }} />}
+          {!agentId && kind !== "ai" && <Button title="Link a .eth or .bnb name on the web" icon="open-outline" onPress={() => void Linking.openURL(`${APP_URL}/account#orvyn-id`)} />}
         </>
       )}
       {error && <ErrorText>{error}</ErrorText>}
