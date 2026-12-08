@@ -38,7 +38,7 @@ async function waitForReceipt(provider: Eip1193, hash: string, timeoutMs = 120_0
 }
 
 /** Send calls in order from `from`, each confirmed by the person. Resolves to their hashes.
- * On BNB Chain unless another chain is named (Ethereum 1, Base 8453: money only). */
+ * On BNB Chain. */
 export async function sendCalls(provider: Eip1193, from: string, calls: UnsignedCall[], chainId?: number) {
   const chain = chainId ? `0x${chainId.toString(16)}` : BSC_CHAIN_ID;
   await provider.request({ method: "wallet_switchEthereumChain", params: [{ chainId: chain }] }).catch(() => undefined);

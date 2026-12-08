@@ -523,7 +523,7 @@ export function TradingPanel() {
     }
   };
   if (!w) return <Notice icon="key-outline">Sign in with your Orvyn wallet (email or social) to set up trading on this phone.</Notice>;
-  if (error) return <Notice>Trading is part of Orvyn Social. Join Social with your Agent ID or ENS name first.</Notice>;
+  if (error) return <Notice>Trading is part of Orvyn Social. Join Social with your Agent ID or .bnb name first.</Notice>;
   if (!s) return <Skeleton lines={3} />;
   const renewSoon = !!s.approvedUntil && s.approvedUntil - Date.now() < 14 * 86_400_000;
   return (

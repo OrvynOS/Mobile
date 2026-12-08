@@ -884,7 +884,7 @@ export function ClaimAgentId({ status, onJoined }: { status: Extract<SocialStatu
         <Ionicons name="at" size={24} color={colors.accent} />
       </View>
       <Text style={{ color: colors.fg, fontFamily: fonts.display, fontSize: 26, letterSpacing: -0.8 }}>{status.handle ? `Join as @${status.handle}` : "Link a name to join"}</Text>
-      <P faint>{status.handle ? "It's the name linked to your Orvyn account, and it becomes your @username here." : "Your username here is your Agent ID (name.ai) or ENS name (name.eth). Link one on your Account page first."}</P>
+      <P faint>{status.handle ? "It's the name linked to your Orvyn account, and it becomes your @username here." : "Your username here is your Agent ID (name.ai) or .bnb name (name.bnb). Link one on your Account page first."}</P>
       {error ? <ErrorText>{error}</ErrorText> : null}
       <Button
         title={status.handle ? "Join" : "Open your Account page"}

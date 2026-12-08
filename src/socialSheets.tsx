@@ -76,8 +76,6 @@ function Seg<T extends string>({ value, options, onChange }: { value: T; options
 
 const CHAINS: { key: string; label: string; id: number; coins: string[] }[] = [
   { key: "bsc", label: "BNB Chain", id: 56, coins: ["USDC", "USDT", "BNB"] },
-  { key: "base", label: "Base", id: 8453, coins: ["USDC", "ETH"] },
-  { key: "ethereum", label: "Ethereum", id: 1, coins: ["USDC", "USDT", "ETH"] },
 ];
 
 /** Tip someone, from your own wallet to theirs: prepared by Orvyn, signed here, checked on chain. */

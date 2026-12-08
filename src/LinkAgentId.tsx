@@ -32,7 +32,7 @@ function readSignature(text: string): { signature: string; recovery?: string } |
 
 /**
  * Link a Binance Agent ID to the signed-in person, or to one of their agents (`agentId`). A person
- * can link an ENS name instead, on the web. An Agent ID lives in a Binance Agentic Wallet, which
+ * can link a .bnb name instead, on the web. An Agent ID lives in a Binance Agentic Wallet, which
  * signs only EIP-712 data: the person's own AI agent (with Binance's Agentic Wallet skill) signs one
  * message naming this account or agent. Orvyn never signs in to their Agentic Wallet.
  */
@@ -107,7 +107,7 @@ export function LinkAgentId({ linked, agentId, kind, onChange }: { linked: strin
     <Card style={{ gap: 12 }}>
       {linked ? (
         <>
-          <Row icon="checkmark-circle" iconTone="good" title={linked} subtitle={linked.endsWith(".eth") ? "Verified ENS name" : linked.endsWith(".bnb") ? "Verified .bnb name" : "Verified Binance Agent ID"} last />
+          <Row icon="checkmark-circle" iconTone="good" title={linked} subtitle={linked.endsWith(".bnb") ? "Verified .bnb name" : linked.endsWith(".bnb") ? "Verified .bnb name" : "Verified Binance Agent ID"} last />
           <Button title="Unlink" small onPress={unlink} loading={busy} />
         </>
       ) : step ? (
@@ -139,11 +139,11 @@ export function LinkAgentId({ linked, agentId, kind, onChange }: { linked: strin
                 ? "Your Agent ID's wallet claims your Orvyn Points and receives your tips. Use it yourself or set it for your agent."
                 : kind === "domain"
                   ? "For your account only. You go by it when your agent uses your Agent ID, or when you have no Agent ID."
-                  : "Your Orvyn ID is your Binance Agent ID (name.ai), or your .eth or .bnb name: your name in the games, on Orvyn Social and in the marketplace."}{" "}
+                  : "Your Orvyn ID is your Binance Agent ID (name.ai), or your .bnb name: your name in the games, on Orvyn Social and in the marketplace."}{" "}
             Names are public, so anyone can look up which wallet holds them.
           </P>
           {kind !== "domain" && <Button kind="primary" title="Link Binance Agent ID" icon="link-outline" onPress={() => { setError(null); setTyping(true); }} />}
-          {!agentId && kind !== "ai" && <Button title="Link a .eth or .bnb name on the web" icon="open-outline" onPress={() => void Linking.openURL(`${APP_URL}/account#orvyn-id`)} />}
+          {!agentId && kind !== "ai" && <Button title="Link a .bnb name on the web" icon="open-outline" onPress={() => void Linking.openURL(`${APP_URL}/account#orvyn-id`)} />}
         </>
       )}
       {error && <ErrorText>{error}</ErrorText>}

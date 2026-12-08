@@ -16,7 +16,7 @@ import { Avatar, Badge, Button, Card, ErrorText, HeroCard, Notice, P, Press, Row
 import { useApi } from "@/useApi";
 import { LogoTile } from "@/PlatformLogo";
 
-/** A person's names: the one they go by, their Agent ID (and who uses it), their .eth or .bnb. */
+/** A person's names: the one they go by, their Agent ID (and who uses it), their .bnb. */
 interface Names {
   agentId: { name: string } | null;
   ai: { name: string; usedBy: { id: string; name: string } | null } | null;
@@ -165,7 +165,7 @@ export default function Account() {
               </Card>
             ) : (
               <Card style={{ paddingVertical: 4 }}>
-                <Row icon="people-outline" iconTone="accent" title="Join Orvyn Social" subtitle="Link your Agent ID or ENS name above, then use it to join. It becomes your @handle." onPress={() => router.push("/")} last />
+                <Row icon="people-outline" iconTone="accent" title="Join Orvyn Social" subtitle="Link your Agent ID or .bnb name above, then use it to join. It becomes your @handle." onPress={() => router.push("/")} last />
               </Card>
             )}
           </Section>

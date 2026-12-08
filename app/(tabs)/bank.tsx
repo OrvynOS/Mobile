@@ -234,7 +234,7 @@ export default function Bank() {
         <>
           {/* loaded again with the rest of the page */}
           <EarnCard key={earnKey} />
-          <P faint>Earn lends your money through vaults on Morpho, on Base and Ethereum. Returns change and aren&apos;t guaranteed.</P>
+          <P faint>Earn lends your money through Aave, Venus and Lista on BNB Chain. Returns change and aren&apos;t guaranteed.</P>
         </>
       ) : null}
 
