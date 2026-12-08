@@ -55,9 +55,8 @@ export default function SignIn() {
           </View>
 
           <FadeIn delay={500} style={{ gap: space(3) }}>
-            <Button kind="primary" title="Continue with email" icon="mail" onPress={signInWithPrivy} loading={busy && privyAvailable} />
-            <Button title="Sign in with Binance Agent ID" icon="finger-print-outline" onPress={() => router.push("/agent-id-sign-in")} disabled={busy} />
-            <Text style={{ color: colors.fg3, fontFamily: fonts.text, fontSize: 12, textAlign: "center" }}>New here? You get your own Orvyn wallet on first sign-in. Only you can use it.</Text>
+            <Button kind="primary" title="Sign in with Binance Agent ID" icon="finger-print-outline" onPress={() => router.push("/agent-id-sign-in")} disabled={busy} />
+            <Text style={{ color: colors.fg3, fontFamily: fonts.text, fontSize: 12, textAlign: "center" }}>Your Agent ID (name.ai) is your Orvyn account. No Agent ID yet? Claim one in the Binance App.</Text>
             {error && <ErrorText>{error}</ErrorText>}
           </FadeIn>
         </ScrollView>

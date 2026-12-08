@@ -66,7 +66,7 @@ export default function MailSettingsScreen() {
         <ToggleRow
           icon="arrow-redo"
           title="Forward new mail to me"
-          subtitle={data.forwardTo ?? "Sign in with email to add an address"}
+          subtitle={data.forwardTo ?? "No email on your account"}
           value={data.forwardToOwner}
           disabled={!data.forwardTo && !data.forwardToOwner}
           onChange={(v) => void save({ forwardToOwner: v }, v ? "Forwarding on." : "Forwarding off.")}
