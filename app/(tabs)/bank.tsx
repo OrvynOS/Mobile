@@ -15,6 +15,7 @@ import { Button, Card, ErrorText, HeroCard, IconButton, LargeTitle, P, Screen, S
 import { useApi } from "@/useApi";
 import { PlatformLogo, type LogoId } from "@/PlatformLogo";
 import { TradingPanel } from "@/trading";
+import { AgentCallsCard, type AgentCallData } from "@/agentSign";
 
 type Chain = NonNullable<Me["balances"]>["chains"][number];
 const COIN_LOGOS: Record<string, LogoId> = { BNB: "bnb", ETH: "eth", USDT: "usdt", USDC: "usdc" };
@@ -72,7 +73,9 @@ function Send({ chains, onClose, onSent }: { chains: Chain[]; onClose: () => voi
   const coin = chain.coins.find((c) => c.symbol === symbol) ?? chain.coins[0];
   const [value, setValue] = useState("");
   const [to, setTo] = useState("");
-  const [review, setReview] = useState<{ chainId: number; calls: { to: string; data: string; value: string }[] } | null>(null);
+  const [review, setReview] = useState<{ chainId: number; calls: { to: string; data: string; value: string }[]; agentic?: AgentCallData[] } | null>(null);
+  // signed in with an Agent ID (everyone is): their own AI agent sends it from their Agentic Wallet
+  const viaAgent = !wallet() && !!review?.agentic?.length;
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -123,8 +126,20 @@ function Send({ chains, onClose, onSent }: { chains: Chain[]; onClose: () => voi
           </Card>
           <P faint>Check the address and that the recipient can receive on {chain.label}. This can&apos;t be undone.</P>
           {error ? <ErrorText>{error}</ErrorText> : null}
-          <Button title={busy ? "Approve it in your wallet…" : "Send"} kind="primary" loading={busy} onPress={() => void send()} />
-          <Button title="Back" onPress={() => setReview(null)} />
+          {viaAgent ? (
+            <AgentCallsCard
+              label="Send it with your agent"
+              calls={review.agentic!}
+              what={`send ${value.trim()} ${coin.symbol} to ${to.trim()}`}
+              onHash={() => { success(); setDone(`Sent ${value.trim()} ${coin.symbol} on ${chain.label}.`); onSent(); }}
+              onCancel={() => setReview(null)}
+            />
+          ) : (
+            <>
+              <Button title={busy ? "Approve it in your wallet…" : "Send"} kind="primary" loading={busy} onPress={() => void send()} />
+              <Button title="Back" onPress={() => setReview(null)} />
+            </>
+          )}
         </>
       ) : (
         <>
