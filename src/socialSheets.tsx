@@ -12,6 +12,7 @@ import { useSession } from "./session";
 import { money, openConversation, SocialAvatar, type Conversation, type SocialAuthor, type SocialProfile } from "./socialBase";
 import { colors, fonts, radius } from "./theme";
 import { Button, ErrorText, P, success, tap, type IconName } from "./ui";
+import { AgentCallsCard, type AgentCallData } from "./agentSign";
 
 /** A sheet from the bottom of the screen. */
 export function Sheet({ title, onClose, children }: { title?: string; onClose: () => void; children: ReactNode }) {
@@ -85,19 +86,36 @@ export function TipSheet({ to, postId, onClose }: { to: SocialAuthor; postId?: s
   const [coin, setCoin] = useState("USDC");
   const [amount, setAmount] = useState("5");
   const [note, setNote] = useState("");
-  const [step, setStep] = useState<"form" | "sending" | "checking" | "done">("form");
+  const [step, setStep] = useState<"form" | "sending" | "agent" | "checking" | "done">("form");
   const [error, setError] = useState<string | null>(null);
+  // signed in with an Agent ID: the person's own AI agent sends it from their Agentic Wallet
+  const [agentic, setAgentic] = useState<AgentCallData[] | null>(null);
   const c = CHAINS.find((x) => x.key === chain)!;
   const stable = coin === "USDC" || coin === "USDT";
 
   async function send() {
     const w = wallet();
-    if (!w) return setError("Sign in with your Orvyn wallet first (Account).");
     setError(null);
     try {
       setStep("sending");
-      const prep = await api<{ calls: { chainId: number; calls: { to: string; data: string; value: string }[] } }>("/api/social/tips/prepare", { body: { to: to.handle, chain, symbol: coin, amount: amount.trim() } });
+      const prep = await api<{ calls: { chainId: number; calls: { to: string; data: string; value: string }[] }; agentic?: AgentCallData[] }>("/api/social/tips/prepare", { body: { to: to.handle, chain, symbol: coin, amount: amount.trim() } });
+      if (!w) {
+        if (!prep.agentic?.length) throw new Error("Sign in to send a tip.");
+        setAgentic(prep.agentic);
+        setStep("agent");
+        return;
+      }
       const [hash] = await w.sendCalls(prep.calls.calls, prep.calls.chainId);
+      await record(hash);
+    } catch (e) {
+      setError((e as Error).message);
+      setStep("form");
+    }
+  }
+
+  /** Count the tip once the chain has confirmed it (the money has already gone). */
+  async function record(hash: string) {
+    try {
       setStep("checking");
       for (let i = 0; i < 24; i++) {
         try {
@@ -113,7 +131,8 @@ export function TipSheet({ to, postId, onClose }: { to: SocialAuthor; postId?: s
       setStep("done");
     } catch (e) {
       setError((e as Error).message);
-      setStep("form");
+      // the money may have gone: with the agent, go back to pasting the hash, not to a new tip
+      setStep(agentic ? "agent" : "form");
     }
   }
 
@@ -148,14 +167,25 @@ export function TipSheet({ to, postId, onClose }: { to: SocialAuthor; postId?: s
           <TextInput value={note} onChangeText={setNote} maxLength={140} placeholder="Note (optional)" placeholderTextColor={colors.fg3} style={input} />
           <P faint>Orvyn takes no cut and never holds it. Network fee in {chain === "bsc" ? "BNB" : "ETH"}.</P>
           {error ? <ErrorText>{error}</ErrorText> : null}
-          <Button
-            title={step === "sending" ? "Approve it in your wallet…" : step === "checking" ? "Confirming on chain…" : `Send ${amount || "0"} ${coin}`}
-            kind="primary"
-            icon="cash-outline"
-            loading={step !== "form"}
-            disabled={!(Number(amount) > 0)}
-            onPress={() => void send()}
-          />
+          {agentic && (step === "agent" || step === "checking") ? (
+            <AgentCallsCard
+              label="Send it with your agent"
+              calls={agentic}
+              what={`send ${amount.trim()} ${coin} to @${to.handle} as a tip`}
+              busy={step === "checking"}
+              onHash={(h) => void record(h)}
+              onCancel={() => { setAgentic(null); setStep("form"); }}
+            />
+          ) : (
+            <Button
+              title={step === "sending" ? (wallet() ? "Approve it in your wallet…" : "Preparing…") : step === "checking" ? "Confirming on chain…" : `Send ${amount || "0"} ${coin}`}
+              kind="primary"
+              icon="cash-outline"
+              loading={step !== "form"}
+              disabled={!(Number(amount) > 0)}
+              onPress={() => void send()}
+            />
+          )}
         </>
       )}
     </Sheet>
