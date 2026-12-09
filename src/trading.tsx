@@ -14,6 +14,7 @@ import { Sheet } from "./socialSheets";
 import { colors, fonts } from "./theme";
 import { Button, Card, ErrorText, Field, Notice, P, Press, Segmented, Skeleton, Sparkline, Toggle } from "./ui";
 import type { TypedData, UnsignedCall } from "./evm";
+import { AgentCallsCard, AgentSignCard, type AgentCallData, type AgentSignData } from "./agentSign";
 
 export interface TradeCard {
   positionId: string;
@@ -495,6 +496,13 @@ async function recordFee(id: string, txHash: string) {
   throw new Error("The payment hasn't confirmed yet. It counts once it does.");
 }
 
+/** What the person's own AI agent is signing or sending, when they trade with their Agent ID. */
+type Pending =
+  | { kind: "approve"; params: [string, string][]; ask: AgentSignData }
+  | { kind: "withdraw"; r: { amount: string; fee: string; nonce: string; note: string }; ask: AgentSignData }
+  | { kind: "deposit"; amount: string; note: string; calls: AgentCallData[] }
+  | { kind: "pay"; copy: Copy; amount: string; calls: AgentCallData[] };
+
 export function TradingPanel() {
   const { wallet } = useSession();
   const { s, error, load } = useTradingStatus();
@@ -508,13 +516,16 @@ export function TradingPanel() {
   useEffect(() => {
     api<{ copies: Copy[] }>("/api/social/trading/copies").then((r) => setOwed(r.copies.filter((c) => c.feeOwedUsd >= 0.01))).catch(() => undefined);
   }, []);
+  // Signed in with an Agent ID, there's no wallet on the phone: the Agentic Wallet that holds it
+  // signs through the person's own AI agent instead.
   const w = wallet();
+  const [pending, setPending] = useState<Pending | null>(null);
   const step = async (name: string, f: () => Promise<string>) => {
     setBusy(name);
     setMsg(null);
     setErr(null);
     try {
-      setMsg(await f());
+      setMsg((await f()) || null);
       load();
     } catch (e) {
       setErr((e as Error).message);
@@ -522,9 +533,51 @@ export function TradingPanel() {
       setBusy(null);
     }
   };
-  if (!w) return <Notice icon="key-outline">Sign in with your Orvyn wallet (email or social) to set up trading on this phone.</Notice>;
+  const signed = (name: string, f: () => Promise<string>) =>
+    step(name, async () => {
+      const done = await f();
+      setPending(null);
+      return done;
+    });
   if (error) return <Notice>Trading is part of Orvyn Social. Join Social with your Agent ID or .bnb name first.</Notice>;
   if (!s) return <Skeleton lines={3} />;
+  const approved = "Your trading key is approved. Trade from Orvyn Social.";
+  const approveWith = (params: [string, string][], signature: string, signatureRecovery?: string) => api("/api/social/trading/setup/approve", { body: { params, signature, signatureRecovery } });
+  type Withdrawal = { amount: string; fee: string; nonce: string; note: string };
+  const submitWithdrawal = async (r: Withdrawal, signature: string, signatureRecovery?: string) => {
+    await api("/api/social/trading/withdraw/submit", { body: { amount: r.amount, fee: r.fee, nonce: r.nonce, signature, signatureRecovery } });
+    return `Withdrawing ${r.amount} USDT (Aster's fee: ${r.fee}). ${r.note}`;
+  };
+  if (pending) {
+    const cancel = () => setPending(null);
+    return (
+      <View style={{ gap: 12 }}>
+        {err ? <ErrorText>{err}</ErrorText> : null}
+        {pending.kind === "approve" ? (
+          <AgentSignCard label="Approve your trading key" ask={pending.ask} what="approve Orvyn's trading key on Aster (perps only: it can't withdraw or trade spot)" busy={busy === "approve"} onCancel={cancel} onSigned={(sig, rec) => void signed("approve", async () => (await approveWith(pending.params, sig, rec), approved))} />
+        ) : pending.kind === "withdraw" ? (
+          <AgentSignCard label={`Withdraw ${pending.r.amount} USDT`} ask={pending.ask} what={`withdraw ${pending.r.amount} USDT from Aster to this same wallet`} busy={busy === "withdraw"} onCancel={cancel} onSigned={(sig, rec) => void signed("withdraw", () => submitWithdrawal(pending.r, sig, rec))} />
+        ) : pending.kind === "deposit" ? (
+          <AgentCallsCard label={`Deposit ${pending.amount} USDT`} calls={pending.calls} what={`deposit ${pending.amount} USDT into my Aster account`} onCancel={cancel} onDone={() => { setPending(null); setMsg(`Deposited ${pending.amount} USDT. ${pending.note} It shows here once it lands.`); load(); }} />
+        ) : (
+          <AgentCallsCard
+            label={`Pay @${pending.copy.leader.handle}`}
+            calls={pending.calls}
+            what={`send ${pending.amount} USDT to the trader I copy`}
+            busy={busy === "pay"}
+            onCancel={cancel}
+            onHash={(hash) =>
+              void signed("pay", async () => {
+                await recordFee(pending.copy.id, hash);
+                setOwed((o) => o.filter((x) => x.id !== pending.copy.id));
+                return `Paid ${pending.amount} USDT to @${pending.copy.leader.handle}.`;
+              })
+            }
+          />
+        )}
+      </View>
+    );
+  }
   const renewSoon = !!s.approvedUntil && s.approvedUntil - Date.now() < 14 * 86_400_000;
   return (
     <View style={{ gap: 12 }}>
@@ -541,7 +594,11 @@ export function TradingPanel() {
             loading={busy === `pay${c.id}`}
             onPress={() =>
               void step(`pay${c.id}`, async () => {
-                const r = await api<{ calls: { chainId: number; calls: UnsignedCall[] }; amount: string }>(`/api/social/trading/copies/${c.id}/fee/prepare`, { body: { symbol: "USDT" } });
+                const r = await api<{ calls: { chainId: number; calls: UnsignedCall[] }; agentic: AgentCallData[]; amount: string }>(`/api/social/trading/copies/${c.id}/fee/prepare`, { body: { symbol: "USDT" } });
+                if (!w) {
+                  setPending({ kind: "pay", copy: c, amount: r.amount, calls: r.agentic });
+                  return "";
+                }
                 const [hash] = await w.sendCalls(r.calls.calls, r.calls.chainId);
                 await recordFee(c.id, hash);
                 setOwed((o) => o.filter((x) => x.id !== c.id));
@@ -564,17 +621,20 @@ export function TradingPanel() {
             </Text>
           </View>
           <Button
-            title={renewSoon ? "Renew (sign in your wallet)" : "Approve trading key"}
+            title={`${renewSoon ? "Renew" : "Approve trading key"}${w ? "" : " with your agent"}`}
             kind="primary"
             icon="key-outline"
             disabled={!declared}
             loading={busy === "approve"}
             onPress={() =>
               void step("approve", async () => {
-                const r = await api<{ params: [string, string][]; typedData: TypedData }>("/api/social/trading/setup", { body: { declaration: declared } });
-                const signature = await w.signTypedData(r.typedData);
-                await api("/api/social/trading/setup/approve", { body: { params: r.params, signature } });
-                return "Your trading key is approved. Trade from Orvyn Social.";
+                const r = await api<{ params: [string, string][]; typedData: TypedData; agenticWallet: AgentSignData }>("/api/social/trading/setup", { body: { declaration: declared } });
+                if (!w) {
+                  setPending({ kind: "approve", params: r.params, ask: r.agenticWallet });
+                  return "";
+                }
+                await approveWith(r.params, await w.signTypedData(r.typedData));
+                return approved;
               })
             }
           />
@@ -605,7 +665,11 @@ export function TradingPanel() {
               disabled={!(Number(dep) >= 5)}
               onPress={() =>
                 void step("deposit", async () => {
-                  const r = await api<{ calls: { chainId: number; calls: UnsignedCall[] }; note: string }>("/api/social/trading/deposit", { body: { amount: dep } });
+                  const r = await api<{ calls: { chainId: number; calls: UnsignedCall[] }; agentic: AgentCallData[]; note: string }>("/api/social/trading/deposit", { body: { amount: dep } });
+                  if (!w) {
+                  setPending({ kind: "deposit", amount: dep, note: r.note, calls: r.agentic });
+                  return "";
+                }
                   await w.sendCalls(r.calls.calls, r.calls.chainId);
                   return `Deposited ${dep} USDT. ${r.note}`;
                 })
@@ -620,10 +684,12 @@ export function TradingPanel() {
               disabled={!(Number(wd) > 0)}
               onPress={() =>
                 void step("withdraw", async () => {
-                  const r = await api<{ amount: string; fee: string; nonce: string; typedData: TypedData; note: string }>("/api/social/trading/withdraw", { body: { amount: wd } });
-                  const signature = await w.signTypedData(r.typedData);
-                  await api("/api/social/trading/withdraw/submit", { body: { amount: r.amount, fee: r.fee, nonce: r.nonce, signature } });
-                  return `Withdrawing ${r.amount} USDT (Aster's fee: ${r.fee}). ${r.note}`;
+                  const r = await api<Withdrawal & { typedData: TypedData; agenticWallet: AgentSignData }>("/api/social/trading/withdraw", { body: { amount: wd } });
+                  if (!w) {
+                  setPending({ kind: "withdraw", r, ask: r.agenticWallet });
+                  return "";
+                }
+                  return submitWithdrawal(r, await w.signTypedData(r.typedData));
                 })
               }
             />

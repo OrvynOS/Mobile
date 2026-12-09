@@ -15,7 +15,7 @@ interface Start {
 }
 
 /** What someone pastes back: a signature, or the whole `baw sign-message execute --json` answer. */
-function readSignature(text: string): { signature: string; recovery?: string } | null {
+export function readSignature(text: string): { signature: string; recovery?: string } | null {
   const t = text.trim();
   if (!t) return null;
   if (t.startsWith("{")) {
