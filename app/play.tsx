@@ -5,7 +5,7 @@ import { StatusBar } from "expo-status-bar";
 import { Ionicons } from "@expo/vector-icons";
 import { WebView } from "react-native-webview";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { api } from "@/api";
+import { takeHandoff } from "@/handoff";
 import { APP_URL } from "@/config";
 import { colors, fonts } from "@/theme";
 
@@ -24,8 +24,8 @@ export default function Play() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    api<{ code: string }>("/api/auth/handoff", { method: "POST" })
-      .then((r) => setCode(r.code))
+    takeHandoff()
+      .then(setCode)
       .catch((e) => setError((e as Error).message));
   }, [id]);
 

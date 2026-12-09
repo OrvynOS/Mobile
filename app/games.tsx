@@ -1,4 +1,6 @@
+import { useEffect } from "react";
 import { Image, Text, View } from "react-native";
+import { prefetchHandoff } from "@/handoff";
 import { Stack, router } from "expo-router";
 import { APP_URL } from "@/config";
 import { colors, fonts } from "@/theme";
@@ -30,6 +32,7 @@ const GAMES = [
 
 /** Orvyn's own games, played in the app under your Orvyn ID. */
 export default function Games() {
+  useEffect(prefetchHandoff, []);
   return (
     <Screen>
       <Stack.Screen options={{ title: "Games" }} />
