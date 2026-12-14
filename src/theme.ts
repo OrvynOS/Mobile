@@ -52,8 +52,9 @@ export const colors = {
 };
 
 export const fonts = {
-  display: "SchibstedGrotesk_800ExtraBold",
-  displaySemi: "SchibstedGrotesk_700Bold",
+  // titles are medium-heavy, not extra bold: calmer, as on web
+  display: "SchibstedGrotesk_600SemiBold",
+  displaySemi: "SchibstedGrotesk_600SemiBold",
   displayMedium: "SchibstedGrotesk_600SemiBold",
   text: "SchibstedGrotesk_400Regular",
   textMedium: "SchibstedGrotesk_500Medium",

@@ -458,9 +458,9 @@ export function Segmented<T extends string>({ value, options, onChange }: { valu
         return (
           <Pressable key={o.value} style={{ flex: 1 }} onPress={() => (tap(), onChange(o.value))}>
             <View style={[s.segment, active && s.segmentActive]}>
-              <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.78} style={{ color: active ? colors.onInverse : colors.fg2, fontFamily: fonts.textSemi, fontSize: 14 }}>
+              <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.78} style={{ color: active ? colors.fg : colors.fg2, fontFamily: active ? fonts.textSemi : fonts.textMedium, fontSize: 14 }}>
                 {o.label}
-                {o.count ? <Text style={{ color: active ? colors.onInverse : colors.accent }}> {o.count}</Text> : null}
+                {o.count ? <Text style={{ color: colors.accent }}> {o.count}</Text> : null}
               </Text>
             </View>
           </Pressable>
@@ -673,8 +673,8 @@ export function Bubble({ text, meta, side }: { text: string; meta: string; side:
 
 export const t = StyleSheet.create({
   eyebrow: { color: colors.fg3, fontFamily: fonts.textSemi, fontSize: 14 },
-  large: { color: colors.fg, fontFamily: fonts.display, fontSize: 34, letterSpacing: -1.4, lineHeight: 40 },
-  h1: { color: colors.fg, fontFamily: fonts.display, fontSize: 28, letterSpacing: -0.9, lineHeight: 32 },
+  large: { color: colors.fg, fontFamily: fonts.display, fontSize: 32, letterSpacing: -1, lineHeight: 38 },
+  h1: { color: colors.fg, fontFamily: fonts.display, fontSize: 28, letterSpacing: -0.7, lineHeight: 33 },
   h2: { color: colors.fg, fontFamily: fonts.displaySemi, fontSize: 18, letterSpacing: -0.3 },
   section: { color: colors.fg, fontFamily: fonts.displaySemi, fontSize: 18, letterSpacing: -0.4 },
   body: { color: colors.fg2, fontFamily: fonts.text, fontSize: 15, lineHeight: 22 },
@@ -687,18 +687,18 @@ export const t = StyleSheet.create({
 });
 
 const s = StyleSheet.create({
-  panel: { borderRadius: radius.lg, borderWidth: 1.5, borderColor: "transparent", backgroundColor: colors.card, overflow: "hidden" },
+  panel: { borderRadius: 20, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card, overflow: "hidden" },
   panelHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 10, paddingHorizontal: space(4), paddingTop: space(4) },
   pillTag: { flexDirection: "row", alignItems: "center", gap: 6, height: 32, paddingHorizontal: 12, borderRadius: radius.pill },
-  button: { minHeight: 46, borderRadius: radius.pill, paddingHorizontal: 18, flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center" },
+  button: { minHeight: 48, borderRadius: 12, paddingHorizontal: 18, flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center" },
   buttonText: { fontFamily: fonts.textBold, fontSize: 15 },
-  iconButton: { width: 44, height: 44, borderRadius: radius.pill, backgroundColor: colors.card, alignItems: "center", justifyContent: "center" },
+  iconButton: { width: 44, height: 44, borderRadius: 12, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, alignItems: "center", justifyContent: "center" },
   dotBadge: { position: "absolute", top: -3, right: -3, minWidth: 19, height: 19, borderRadius: 19, backgroundColor: colors.sky, alignItems: "center", justifyContent: "center", paddingHorizontal: 4 },
   badge: { flexDirection: "row", alignItems: "center", gap: 6, borderRadius: radius.pill, paddingHorizontal: 10, height: 24, alignSelf: "flex-start" },
-  segmented: { flexDirection: "row", gap: 4, padding: 4, borderRadius: radius.pill, backgroundColor: colors.card },
-  segment: { height: 34, alignItems: "center", justifyContent: "center", borderRadius: radius.pill },
-  segmentActive: { backgroundColor: colors.inverse },
-  input: { backgroundColor: colors.control, color: colors.fg, borderColor: "transparent", borderWidth: 1.5, borderRadius: radius.pill, paddingHorizontal: 16, paddingVertical: 11, fontSize: 16, fontFamily: fonts.text },
+  segmented: { flexDirection: "row", gap: 2, padding: 3, borderRadius: 12, backgroundColor: colors.card3 },
+  segment: { height: 34, alignItems: "center", justifyContent: "center", borderRadius: 9 },
+  segmentActive: { backgroundColor: colors.card, shadowColor: "#000", shadowOpacity: 0.08, shadowRadius: 2, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
+  input: { backgroundColor: colors.card, color: colors.fg, borderColor: colors.line2, borderWidth: 1, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 11, fontSize: 16, fontFamily: fonts.text },
   stat: { flexGrow: 1, flexBasis: "45%", padding: 12, gap: 2, borderRadius: radius.md, backgroundColor: colors.card2 },
   row: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10 },
   rowIcon: { width: 40, height: 40, borderRadius: 40, alignItems: "center", justifyContent: "center" },

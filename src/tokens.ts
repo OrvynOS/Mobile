@@ -4,7 +4,9 @@ export const brand = {
   "skyHover": "#a6d5ff",
   "onSky": "#04121f",
   "ink": "#000000",
-  "paper": "#ffffff"
+  "paper": "#ffffff",
+  "skySoft": "#d4eaff",
+  "deep": "#0a6fc2"
 } as const;
 export const dark = {
   "bg": "#050608",
@@ -25,14 +27,14 @@ export const dark = {
   "scrim": "#000000b3"
 } as const;
 export const light = {
-  "bg": "#eef1f5",
+  "bg": "#f6f8fb",
   "surface1": "#ffffff",
-  "surface2": "#eef1f5",
-  "surface3": "#e2e7ee",
-  "line": "#0000000f",
-  "lineStrong": "#00000033",
+  "surface2": "#f1f4f8",
+  "surface3": "#e6ebf1",
+  "line": "#00000014",
+  "lineStrong": "#00000029",
   "fg": "#000000",
-  "fg2": "#3c4450",
+  "fg2": "#333b47",
   "fg3": "#5c6573",
   "accent": "#0a6fc2",
   "inverse": "#000000",
@@ -42,6 +44,7 @@ export const light = {
   "warn": "#a15c00",
   "scrim": "#0000004d"
 } as const;
-export const radius = {"sm":10,"md":16,"lg":24,"xl":32,"pill":999} as const;
+export const radius = {"sm":10,"md":16,"lg":24,"xl":32,"pill":999,"control":10} as const;
 export const fonts = {"sans":"Schibsted Grotesk","mono":"JetBrains Mono"} as const;
+export const type = {"display":{"size":40,"line":1.08,"weight":600},"title":{"size":30,"line":1.12,"weight":600},"heading":{"size":20,"line":1.3,"weight":600},"body":{"size":15,"line":1.55,"weight":400},"small":{"size":13,"line":1.45,"weight":400},"label":{"size":12.5,"line":1.3,"weight":600}} as const;
 export type Palette = { [K in keyof typeof dark]: string };
