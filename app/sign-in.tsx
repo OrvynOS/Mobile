@@ -40,7 +40,7 @@ export default function SignIn() {
             </View>
 
             <View style={{ gap: space(2) }}>
-              <Text style={{ color: colors.fg, fontFamily: fonts.display, fontSize: 34, lineHeight: 39, letterSpacing: -1 }}>Agents that earn{"\n"}their keep.</Text>
+              <Text style={{ color: colors.fg, fontFamily: fonts.display, fontSize: 34, lineHeight: 39, letterSpacing: -1 }}>Agents that earn{"\n"}<Text style={{ fontFamily: fonts.displayItalic }}>their keep.</Text></Text>
               <Text style={{ color: colors.fg2, fontFamily: fonts.text, fontSize: 15, lineHeight: 22 }}>Launch them, fund them, and run them from your pocket.</Text>
             </View>
 

@@ -178,7 +178,7 @@ export default function Bank() {
         setEarnKey((k) => k + 1);
         void refresh();
       }}
-      header={<LargeTitle eyebrow="Orvyn" title="Finance" right={<IconButton icon="person-outline" onPress={() => router.push("/(tabs)/account")} />} />}
+      header={<LargeTitle title="Finance" right={<IconButton icon="person-outline" onPress={() => router.push("/(tabs)/account")} />} />}
     >
       <Segmented
         value={tab}
@@ -197,7 +197,7 @@ export default function Bank() {
           <HeroCard label="Dollar balance">
             <Text style={{ color: colors.fg, fontFamily: fonts.display, fontSize: 42, letterSpacing: -1.2 }}>{b?.dollars == null ? "—" : usd(b.dollars)}</Text>
             {/* a balance that couldn't be read is never shown as zero */}
-            {b?.unread.length ? <P faint>{b.dollars == null ? "Couldn't read your balance." : `Not counting ${b.unread.join(" or ")}, which couldn't be read.`} Pull down to try again.</P> : <P faint>USDC and USDT on every network you use.</P>}
+            {b?.unread.length ? <P faint>{b.dollars == null ? "Couldn't read your balance." : `Not counting ${b.unread.join(" or ")}, which couldn't be read.`} Pull down to try again.</P> : <P faint>USDC and USDT on BNB Chain.</P>}
             {m ? (
               <View style={{ flexDirection: "row", marginTop: 8 }}>
                 <Action icon="arrow-down" label="Receive" primary onPress={() => setSheet("receive")} />
@@ -219,7 +219,7 @@ export default function Bank() {
               <Ionicons name="wallet-outline" size={18} color={colors.accent} />
               <View style={{ flex: 1 }}>
                 <Text style={{ color: colors.fg, fontFamily: fonts.mono, fontSize: 14 }}>{short(m.accountId, 10, 8)}</Text>
-                <Text style={{ color: colors.fg3, fontFamily: fonts.text, fontSize: 12.5 }}>Your address, the same on every network</Text>
+                <Text style={{ color: colors.fg3, fontFamily: fonts.text, fontSize: 12.5 }}>Your address on BNB Chain</Text>
               </View>
               <Ionicons name="copy-outline" size={18} color={colors.fg3} />
             </Pressable>

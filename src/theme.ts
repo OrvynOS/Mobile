@@ -55,6 +55,8 @@ export const fonts = {
   // titles are medium-heavy, not extra bold: calmer, as on web
   display: "SchibstedGrotesk_600SemiBold",
   displaySemi: "SchibstedGrotesk_600SemiBold",
+  /** The italic accent, as on the landing ("their keep."). */
+  displayItalic: "SchibstedGrotesk_600SemiBold_Italic",
   displayMedium: "SchibstedGrotesk_600SemiBold",
   text: "SchibstedGrotesk_400Regular",
   textMedium: "SchibstedGrotesk_500Medium",

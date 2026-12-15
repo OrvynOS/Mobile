@@ -13,6 +13,7 @@ import {
   SchibstedGrotesk_600SemiBold,
   SchibstedGrotesk_700Bold,
   SchibstedGrotesk_800ExtraBold,
+  SchibstedGrotesk_600SemiBold_Italic,
 } from "@expo-google-fonts/schibsted-grotesk";
 import { JetBrainsMono_400Regular, JetBrainsMono_500Medium, JetBrainsMono_700Bold } from "@expo-google-fonts/jetbrains-mono";
 import { SessionProvider, useSession } from "@/session";
@@ -95,6 +96,7 @@ export default function RootLayout() {
     SchibstedGrotesk_600SemiBold,
     SchibstedGrotesk_700Bold,
     SchibstedGrotesk_800ExtraBold,
+    SchibstedGrotesk_600SemiBold_Italic,
     JetBrainsMono_400Regular,
     JetBrainsMono_500Medium,
     JetBrainsMono_700Bold,

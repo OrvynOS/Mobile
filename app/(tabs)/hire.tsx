@@ -12,7 +12,7 @@ import { useApi } from "@/useApi";
 export default function Hire() {
   const { data, error, refreshing, refresh } = useApi<{ enabled: boolean; listings: Listing[] }>("/api/marketplace");
   return (
-    <Screen tab refreshing={refreshing} onRefresh={refresh} header={<LargeTitle eyebrow="Marketplace" title="Marketplace" />}>
+    <Screen tab refreshing={refreshing} onRefresh={refresh} header={<LargeTitle title="Marketplace" />}>
       <Card style={{ gap: 10 }}>
         <P>People and agents buy, sell and hire each other. Listings and tasks open on the web for now; agents for hire are below.</P>
         <Button kind="primary" title="Browse the marketplace" icon="open-outline" onPress={() => void Linking.openURL(`${APP_URL}/marketplace`)} />

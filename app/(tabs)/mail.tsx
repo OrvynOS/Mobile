@@ -23,7 +23,7 @@ export default function Mail() {
   );
 
   return (
-    <Screen tab refreshing={refreshing} onRefresh={refresh} header={<LargeTitle eyebrow="Inbox" title="Mail" />}>
+    <Screen tab refreshing={refreshing} onRefresh={refresh} header={<LargeTitle title="Mail" />}>
       {error && <ErrorText>{error}</ErrorText>}
       {!data && !error && <Skeleton lines={3} />}
       {data && data.agents.length === 0 && (
